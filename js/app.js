@@ -14,6 +14,13 @@ import {
 import { createRangeMap } from "./map.js";
 import { initInsights } from "./insights.js";
 import { initCatalog } from "./catalog.js";
+import {
+  MAX_COMPARE_VEHICLES,
+  addVehicleToCompare,
+  removeVehicleFromCompare,
+  focusCompareVehicle,
+} from "./compare-domain.js";
+import { initCompare } from "./compare.js";
 
 const fmt0 = new Intl.NumberFormat("de-DE", { maximumFractionDigits: 0 });
 const fmt1 = new Intl.NumberFormat("de-DE", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
@@ -120,6 +127,9 @@ export function getAppContext() {
     getFocusedVehicle,
     setStartPoint,
     selectVehicle,
+    addToCompare,
+    removeFromCompare,
+    focusVehicle,
     activateCustomVehicle,
     applyWeatherPreset,
     switchView,
@@ -147,18 +157,60 @@ export function setStartPoint(point, fit = true) {
   renderAll(fit);
 }
 
-export function selectVehicle(id, { fitMap = true } = {}) {
+export function addToCompare(id, { replaceFirstIfFull = false, fitMap = true } = {}) {
   const vehicle = getVehicleById(id);
-  if (!vehicle) return;
-  state.selectedIds = [vehicle.id];
-  state.focusedId = vehicle.id;
-  renderAll(fitMap);
-  showToast(`${vehicle.make} ${vehicle.model} aktiviert.`);
+  if (!vehicle) return { selectedIds: [...state.selectedIds], focusedId: state.focusedId, status: "not-found" };
+
+  const res = addVehicleToCompare(state, vehicle.id, { replaceFirstIfFull });
+  state.selectedIds = res.selectedIds;
+  state.focusedId = res.focusedId;
+
+  if (res.status === "added") {
+    renderAll(fitMap);
+    showToast(`${vehicle.make} ${vehicle.model} zur Vergleichsliste hinzugefügt.`);
+  } else if (res.status === "replaced") {
+    renderAll(fitMap);
+    showToast(`Erstes Fahrzeug ersetzt (max. ${MAX_COMPARE_VEHICLES} im Vergleich).`);
+  } else if (res.status === "already-selected") {
+    renderAll(false);
+    showToast(`${vehicle.make} ${vehicle.model} ist bereits im Vergleich.`);
+  } else if (res.status === "full") {
+    showToast(`Maximal ${MAX_COMPARE_VEHICLES} Fahrzeugvarianten gleichzeitig im Vergleich.`);
+  }
+
+  return res;
+}
+
+export function removeFromCompare(id) {
+  const res = removeVehicleFromCompare(state, id);
+  if (res.status === "min-one") {
+    showToast("Mindestens eine Fahrzeugvariante bleibt aktiv.");
+    return res;
+  }
+  if (res.status === "removed") {
+    state.selectedIds = res.selectedIds;
+    state.focusedId = res.focusedId;
+    renderAll(false);
+  }
+  return res;
+}
+
+export function focusVehicle(id) {
+  const res = focusCompareVehicle(state, id);
+  state.selectedIds = res.selectedIds;
+  state.focusedId = res.focusedId;
+  renderAll(false);
+  return res;
+}
+
+export function selectVehicle(id, { fitMap = true } = {}) {
+  return addToCompare(id, { replaceFirstIfFull: true, fitMap });
 }
 
 export function activateCustomVehicle() {
-  state.selectedIds = ["custom"];
-  state.focusedId = "custom";
+  const res = addVehicleToCompare(state, "custom", { replaceFirstIfFull: true });
+  state.selectedIds = res.selectedIds;
+  state.focusedId = res.focusedId;
   const fineTune = document.getElementById("fine-tune");
   if (fineTune) fineTune.open = true;
   renderAll(true);
@@ -417,7 +469,7 @@ function wireEvents() {
       const first = qList?.querySelector("[data-pick-id]");
       if (first) {
         e.preventDefault();
-        selectVehicle(first.dataset.pickId, { fitMap: true });
+        addToCompare(first.dataset.pickId, { replaceFirstIfFull: false, fitMap: true });
         qInput.value = "";
         qList.classList.remove("open");
       }
@@ -427,29 +479,22 @@ function wireEvents() {
   qList?.addEventListener("click", (e) => {
     const btn = e.target.closest("[data-pick-id]");
     if (!btn) return;
-    selectVehicle(btn.dataset.pickId, { fitMap: true });
+    addToCompare(btn.dataset.pickId, { replaceFirstIfFull: false, fitMap: true });
     if (qInput) qInput.value = "";
     qList.classList.remove("open");
   });
 
-  // Active vehicle card click (focus / optional remove for multi-vehicle mode)
+  // Active vehicle card click (focus / remove in multi-vehicle Vergleichsliste)
   document.getElementById("active-vehicles")?.addEventListener("click", (e) => {
     const rem = e.target.closest("[data-remove-id]");
     if (rem) {
       e.stopPropagation();
-      if (state.selectedIds.length > 1) {
-        state.selectedIds = state.selectedIds.filter((id) => id !== rem.dataset.removeId);
-        if (!state.selectedIds.includes(state.focusedId)) {
-          state.focusedId = state.selectedIds[0];
-        }
-        renderAll(false);
-      }
+      removeFromCompare(rem.dataset.removeId);
       return;
     }
     const card = e.target.closest("[data-focus-id]");
     if (card) {
-      state.focusedId = card.dataset.focusId;
-      renderAll(false);
+      focusVehicle(card.dataset.focusId);
     }
   });
 
@@ -660,6 +705,7 @@ async function boot() {
 
   wireEvents();
   initInsights({ onRender, getAppContext });
+  initCompare({ getAppContext, onRender });
   initCatalog({ getAppContext, onRender, onViewChange });
   await loadCatalog();
   renderAll(true);

@@ -523,8 +523,18 @@ a:focus-visible {
   padding: 9px 12px;
   border-radius: var(--radius-md);
   background: var(--surface-subtle);
+  border: 1px solid var(--border);
   font-size: 0.8rem;
   color: var(--ink-secondary);
+}
+
+.delta-banner strong {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.delta-banner .text-btn {
+  flex-shrink: 0;
 }
 
 /* Weather & Profile Controls */
@@ -1700,7 +1710,21 @@ input[type="range"] {
   color: var(--ink-muted);
 }
 
-/* Compare dock & modal mount containers (populated by Ticket #8) */
+/* ---------- Persistent Compare Dock & Modal (Ticket #8) ---------- */
+body.has-compare-dock .sidebar {
+  padding-bottom: 104px;
+}
+
+@media (min-width: 1061px) {
+  body.has-compare-dock .map-overlay-bottom {
+    bottom: 96px;
+  }
+
+  body.has-compare-dock .leaflet-bottom {
+    bottom: 84px;
+  }
+}
+
 .compare-dock {
   position: fixed;
   left: 50%;
@@ -1725,12 +1749,136 @@ input[type="range"] {
   display: none;
 }
 
+.dock-slots {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  flex: 1;
+}
+
+.dock-slot {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 10px;
+  padding: 7px 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 48px;
+  cursor: pointer;
+  transition: background 140ms var(--ease), border-color 140ms var(--ease);
+}
+
+.dock-slot:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.dock-slot.focused {
+  border-color: rgba(255, 255, 255, 0.34);
+  background: rgba(255, 255, 255, 0.13);
+}
+
+.dock-slot.empty {
+  border-style: dashed;
+  background: rgba(255, 255, 255, 0.03);
+  justify-content: center;
+  color: rgba(255, 255, 255, 0.65);
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.dock-slot.empty:hover {
+  background: rgba(255, 255, 255, 0.09);
+  color: #fff;
+}
+
+.dock-info {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.dock-text {
+  min-width: 0;
+}
+
+.dock-name {
+  font-size: 0.8rem;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dock-km {
+  font-size: 0.74rem;
+  color: rgba(255, 255, 255, 0.74);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dock-remove {
+  border: 0;
+  background: rgba(255, 255, 255, 0.1);
+  color: rgba(255, 255, 255, 0.85);
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  line-height: 1;
+  transition: background 140ms var(--ease), color 140ms var(--ease);
+}
+
+.dock-remove:hover {
+  background: rgba(255, 255, 255, 0.24);
+  color: #fff;
+}
+
+.dock-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.dock-btn {
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+  padding: 9px 13px;
+  border-radius: 10px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  white-space: nowrap;
+  transition: background 140ms var(--ease), border-color 140ms var(--ease);
+}
+
+.dock-btn:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.dock-btn.primary {
+  background: var(--emerald);
+  border-color: var(--emerald);
+}
+
+.dock-btn.primary:hover {
+  background: var(--emerald-dark);
+  border-color: var(--emerald-dark);
+}
+
 .modal-backdrop {
   position: fixed;
   inset: 0;
   z-index: 1500;
   background: rgba(15, 23, 42, 0.55);
   backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
   display: none;
   align-items: center;
   justify-content: center;
@@ -1739,6 +1887,97 @@ input[type="range"] {
 
 .modal-backdrop.open {
   display: flex;
+}
+
+.modal {
+  background: var(--surface);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  width: min(920px, 100%);
+  max-height: 88vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.modal-head {
+  padding: 18px 22px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.modal-head h2 {
+  margin: 0;
+  font-size: 1.18rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.cmp-modal-sub {
+  margin: 2px 0 0;
+}
+
+.modal-body {
+  padding: 18px 22px 24px;
+  overflow-y: auto;
+}
+
+.cmp-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.cmp-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.86rem;
+}
+
+.cmp-table th,
+.cmp-table td {
+  padding: 11px 12px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+}
+
+.cmp-table tbody th {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--ink-muted);
+  width: 240px;
+}
+
+.cmp-table thead th {
+  color: var(--ink);
+  font-size: 0.92rem;
+  font-weight: 700;
+  border-bottom: 2px solid var(--border-strong);
+  vertical-align: top;
+}
+
+.cmp-car-head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.cmp-car-years {
+  font-size: 0.74rem;
+  font-weight: 500;
+  color: var(--ink-muted);
+  margin-top: 2px;
+}
+
+.cmp-best {
+  display: inline-block;
+  background: var(--emerald-soft);
+  color: var(--emerald-dark);
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 6px;
 }
 
 /* Toast */
@@ -1882,6 +2121,10 @@ mark {
     border-top: 1px solid var(--border);
   }
 
+  body.has-compare-dock .sidebar {
+    padding-bottom: 28px;
+  }
+
   .tips-faq-grid {
     grid-template-columns: 1fr;
   }
@@ -1906,6 +2149,10 @@ mark {
 }
 
 @media (max-width: 720px) {
+  body.has-compare-dock {
+    padding-bottom: 230px;
+  }
+
   .header-inner {
     padding: 0 12px;
     gap: 8px;
@@ -1949,5 +2196,44 @@ mark {
 
   .cat-metrics {
     grid-template-columns: repeat(2, 1fr);
+  }
+
+  .compare-dock {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .dock-slots {
+    grid-template-columns: 1fr;
+  }
+
+  .dock-actions {
+    justify-content: stretch;
+  }
+
+  .dock-btn {
+    flex: 1;
+    text-align: center;
+  }
+
+  .modal-backdrop {
+    padding: 10px;
+  }
+
+  .modal-head,
+  .modal-body {
+    padding: 14px 14px 18px;
+  }
+
+  .cmp-table th,
+  .cmp-table td {
+    padding: 9px 8px;
+    font-size: 0.8rem;
+  }
+
+  .cmp-table tbody th {
+    width: auto;
+    min-width: 140px;
   }
 }
