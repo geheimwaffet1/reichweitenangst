@@ -2,7 +2,7 @@ export const DETOUR_FACTOR = 1.25;
 
 export const SLOT_COLORS = ["#059669", "#2563eb", "#d97706"];
 
-export const WEATHER_PRESETS = {
+export const WEATHER_SCENARIOS = {
   live: { id: "live", label: "Aktuell", temp: 14 },
   mild: { id: "mild", label: "Mild 18 °C", temp: 18 },
   summer: { id: "summer", label: "Sommer 32 °C", temp: 32 },
@@ -13,9 +13,30 @@ export const WEATHER_PRESETS = {
 export const PROFILE_FACTORS = {
   city: { id: "city", value: 1.0, label: "Stadt" },
   country: { id: "country", value: 1.1, label: "Landstraße" },
-  highway120: { id: "highway120", value: 1.3, label: "Autobahn 120" },
-  highway150: { id: "highway150", value: 1.6, label: "Autobahn 150" },
+  highway120: { id: "highway120", value: 1.3, label: "Autobahn 120 km/h" },
+  highway150: { id: "highway150", value: 1.6, label: "Autobahn 150 km/h" },
 };
+
+export function getProfileLabel(factor) {
+  const num = Number(factor);
+  const match = Object.values(PROFILE_FACTORS).find((p) => p.value === num);
+  return match ? match.label : "Autobahn";
+}
+
+export function estimateChargeMinutes(vehicle) {
+  if (
+    !vehicle ||
+    !Number.isFinite(vehicle.dcMaxKw) ||
+    !(vehicle.dcMaxKw > 0) ||
+    !Number.isFinite(vehicle.batteryNetKwh) ||
+    !(vehicle.batteryNetKwh > 0)
+  ) {
+    return null;
+  }
+  const energy70 = vehicle.batteryNetKwh * 0.7;
+  const avgDcKw = Math.max(25, vehicle.dcMaxKw * 0.66);
+  return Math.max(14, Math.min(60, Math.round((energy70 / avgDcKw) * 60)));
+}
 
 export function temperatureFactor(celsius) {
   if (celsius < 20) return 1 + (20 - celsius) * 0.012;
@@ -132,8 +153,8 @@ export function pickDefaultVehicle(vehicles) {
 export function createCustomVehicle({
   batteryNetKwh = 65,
   wltpConsumptionKwh100km = 15.5,
-  dcMaxKw = 150,
-  acMaxKw = 11,
+  dcMaxKw = null,
+  acMaxKw = null,
 } = {}) {
   const bat = Number(batteryNetKwh);
   const cons = Number(wltpConsumptionKwh100km);
@@ -224,6 +245,22 @@ const POPULAR_DE_MAKES = new Set([
   "BYD",
 ]);
 
+export function matchesVehicleQuery(vehicle, query) {
+  if (!vehicle) return false;
+  const tokens = Array.isArray(query)
+    ? query
+    : String(query ?? "")
+        .trim()
+        .toLowerCase()
+        .split(/\s+/)
+        .filter(Boolean);
+  if (tokens.length === 0) return true;
+  const hay =
+    vehicle.searchText ||
+    `${vehicle.make ?? ""} ${vehicle.model ?? ""} ${vehicle.bodyStyle ?? ""} ${vehicle.drivetrain ?? ""}`.toLowerCase();
+  return tokens.every((tok) => hay.includes(tok));
+}
+
 export function searchVehicles(vehicles = [], query = "", limit = 10) {
   const tokens = String(query ?? "")
     .trim()
@@ -236,10 +273,5 @@ export function searchVehicles(vehicles = [], query = "", limit = 10) {
     return (popular.length > 0 ? popular : vehicles).slice(0, limit);
   }
 
-  return vehicles
-    .filter((v) => {
-      const hay = v.searchText || `${v.make} ${v.model} ${v.bodyStyle || ""} ${v.drivetrain || ""}`.toLowerCase();
-      return tokens.every((tok) => hay.includes(tok));
-    })
-    .slice(0, limit);
+  return vehicles.filter((v) => matchesVehicleQuery(v, tokens)).slice(0, limit);
 }

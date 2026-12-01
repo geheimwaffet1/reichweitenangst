@@ -1,4 +1,5 @@
 import { calculateMetrics } from "./domain.js";
+import { esc, fmt0, fmt1 } from "./format.js";
 import {
   calculateReachableCities,
   calculateCommuteCheck,
@@ -6,22 +7,6 @@ import {
 } from "./insights-domain.js";
 
 const COMMUTE_OPTIONS = [30, 45, 75];
-
-const fmt0 = new Intl.NumberFormat("de-DE", { maximumFractionDigits: 0 });
-const fmt1 = new Intl.NumberFormat("de-DE", {
-  minimumFractionDigits: 1,
-  maximumFractionDigits: 1,
-});
-
-function esc(value) {
-  return String(value ?? "").replace(/[&<>"']/g, (ch) => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#39;",
-  })[ch]);
-}
 
 function buildInsightsShell(commuteKm) {
   const commuteButtons = COMMUTE_OPTIONS.map((km) => {

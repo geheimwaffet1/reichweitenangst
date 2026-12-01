@@ -809,7 +809,7 @@ input[type="range"] {
   color: #fff;
 }
 
-.custom-car-sliders {
+.own-vehicle-sliders {
   border-top: 1px solid var(--border);
   padding-top: 10px;
   display: flex;
@@ -817,7 +817,7 @@ input[type="range"] {
   gap: 10px;
 }
 
-.custom-car-sliders[hidden] {
+.own-vehicle-sliders[hidden] {
   display: none;
 }
 

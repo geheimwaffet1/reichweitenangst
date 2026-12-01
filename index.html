@@ -53,7 +53,7 @@
             <div class="section-head">
               <span class="section-label" id="active-vehicles-label">Aktive Vergleichsliste (max. 3)</span>
               <div class="section-actions">
-                <button type="button" class="text-btn" id="btn-custom-car">+ Eigenes Fahrzeug</button>
+                <button type="button" class="text-btn" id="btn-own-vehicle">+ Eigenes Fahrzeug</button>
                 <button type="button" class="text-btn" id="btn-open-catalog">Katalog →</button>
               </div>
             </div>
@@ -88,12 +88,12 @@
                 <span class="section-label">Wetterszenario</span>
                 <span class="fine-note weather-status" id="live-weather-status" aria-live="polite">Lade Wetter …</span>
               </div>
-              <div class="chip-grid" id="weather-presets" role="group" aria-label="Wetterszenario">
-                <button type="button" class="chip weather-active" data-preset="live" aria-pressed="true">Aktuell</button>
-                <button type="button" class="chip" data-preset="mild" aria-pressed="false">Mild 18 °C</button>
-                <button type="button" class="chip" data-preset="summer" aria-pressed="false">Sommer 32 °C</button>
-                <button type="button" class="chip" data-preset="winter" aria-pressed="false">Winter 0 °C</button>
-                <button type="button" class="chip" data-preset="frost" aria-pressed="false">Frost -10 °C</button>
+              <div class="chip-grid" id="weather-scenarios" role="group" aria-label="Wetterszenario">
+                <button type="button" class="chip weather-active" data-scenario="live" aria-pressed="true">Aktuell</button>
+                <button type="button" class="chip" data-scenario="mild" aria-pressed="false">Mild 18 °C</button>
+                <button type="button" class="chip" data-scenario="summer" aria-pressed="false">Sommer 32 °C</button>
+                <button type="button" class="chip" data-scenario="winter" aria-pressed="false">Winter 0 °C</button>
+                <button type="button" class="chip" data-scenario="frost" aria-pressed="false">Frost -10 °C</button>
               </div>
             </div>
 
@@ -152,7 +152,7 @@
                   </label>
                 </div>
 
-                <div id="custom-car-sliders" class="custom-car-sliders" hidden>
+                <div id="own-vehicle-sliders" class="own-vehicle-sliders" hidden>
                   <div class="slider-field">
                     <label for="custom-bat">
                       <span>Eigenes Fahrzeug – Akku netto</span>
@@ -195,7 +195,7 @@
                   aria-label="Startpunkt suchen"
                 >
               </div>
-              <button type="button" class="btn-ghost" id="btn-locate" title="Aktuellen Standort als Startpunkt verwenden" aria-label="Aktuellen Standort per GPS als Startpunkt verwenden">
+              <button type="button" class="btn-ghost" id="btn-locate" title="Aktuellen Startpunkt per GPS ermitteln" aria-label="Aktuellen Startpunkt per GPS ermitteln">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/></svg>
                 GPS
               </button>
@@ -231,18 +231,8 @@
       <section id="wissen" class="editorial" aria-label="Fakten, Tipps und häufige Fragen"></section>
     </section>
 
-    <!-- ==================== VIEW 2: VEHICLE CATALOG (Mount container for Ticket #7) ==================== -->
-    <section id="view-catalog" class="view" aria-label="Fahrzeugkatalog">
-      <div class="catalog-shell">
-        <div class="catalog-placeholder">
-          <h1>Fahrzeugkatalog Deutschland</h1>
-          <p>
-            Aktuell sind <strong id="catalog-placeholder-count" class="tabular">alle</strong> Fahrzeugvarianten geladen und über die Schnellsuche auf der Reichweiten-Karte direkt auswählbar.
-          </p>
-          <button type="button" class="btn-primary" id="btn-back-to-map">Zurück zur Reichweiten-Karte</button>
-        </div>
-      </div>
-    </section>
+    <!-- ==================== VIEW 2: VEHICLE CATALOG ==================== -->
+    <section id="view-catalog" class="view" aria-label="Fahrzeugkatalog"></section>
   </main>
 
   <footer class="site-footer">

@@ -1,4 +1,5 @@
-import { PROFILE_FACTORS, WEATHER_PRESETS } from "./domain.js";
+import { WEATHER_SCENARIOS, getProfileLabel } from "./domain.js";
+import { esc, fmt0, fmt1, kwToPs } from "./format.js";
 import {
   CATALOG_PRESETS,
   CATALOG_SORT_OPTIONS,
@@ -9,37 +10,17 @@ import {
   paginateItems,
 } from "./catalog-domain.js";
 
-const fmt0 = new Intl.NumberFormat("de-DE", { maximumFractionDigits: 0 });
-const fmt1 = new Intl.NumberFormat("de-DE", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-
 const PER_PAGE = 18;
 
-const PROFILE_BANNER_LABELS = {
-  [String(PROFILE_FACTORS.city.value)]: "Stadt",
-  [String(PROFILE_FACTORS.country.value)]: "Landstraße",
-  [String(PROFILE_FACTORS.highway120.value)]: "Autobahn 120 km/h",
-  [String(PROFILE_FACTORS.highway150.value)]: "Autobahn 150 km/h",
-};
-
-function esc(value) {
-  return String(value ?? "").replace(/[&<>"']/g, (ch) => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#39;",
-  })[ch]);
-}
-
 function formatConditionsSummary(state) {
-  const profLabel = PROFILE_BANNER_LABELS[String(state.profile)] || "Autobahn";
+  const profLabel = getProfileLabel(state.profile);
   let weatherLabel;
-  if (state.weatherPreset === "custom") {
+  if (state.weatherScenario === "custom") {
     weatherLabel = `${state.temp} °C`;
-  } else if (state.weatherPreset === "live") {
+  } else if (state.weatherScenario === "live") {
     weatherLabel = `Aktuell (${state.temp} °C)`;
   } else {
-    weatherLabel = WEATHER_PRESETS[state.weatherPreset]?.label || `${state.temp} °C`;
+    weatherLabel = WEATHER_SCENARIOS[state.weatherScenario]?.label || `${state.temp} °C`;
   }
 
   const rainPart = state.rain ? " · Regen/Gegenwind" : "";
@@ -72,9 +53,9 @@ function buildShellMarkup() {
           <span id="cat-cond-summary">Autobahn 120 km/h · Aktuell · 100 % Ladestand (inkl. 10 % Reserve)</span>
         </div>
         <div class="chip-grid" id="cat-quick-weather" role="group" aria-label="Wetterszenario schnell wählen">
-          <button type="button" class="chip" data-preset="mild" aria-pressed="false">Mild 18 °C</button>
-          <button type="button" class="chip" data-preset="winter" aria-pressed="false">Winter 0 °C</button>
-          <button type="button" class="chip" data-preset="frost" aria-pressed="false">Frost -10 °C</button>
+          <button type="button" class="chip" data-scenario="mild" aria-pressed="false">Mild 18 °C</button>
+          <button type="button" class="chip" data-scenario="winter" aria-pressed="false">Winter 0 °C</button>
+          <button type="button" class="chip" data-scenario="frost" aria-pressed="false">Frost -10 °C</button>
         </div>
       </div>
 
@@ -230,8 +211,8 @@ export function initCatalog({ getAppContext, onRender, onViewChange }) {
     if (els.condSummary) {
       els.condSummary.textContent = formatConditionsSummary(ctx.state);
     }
-    els.quickWeather?.querySelectorAll("[data-preset]").forEach((btn) => {
-      const active = btn.dataset.preset === ctx.state.weatherPreset;
+    els.quickWeather?.querySelectorAll("[data-scenario]").forEach((btn) => {
+      const active = btn.dataset.scenario === ctx.state.weatherScenario;
       btn.classList.toggle("weather-active", active);
       btn.setAttribute("aria-pressed", String(active));
     });
@@ -240,7 +221,8 @@ export function initCatalog({ getAppContext, onRender, onViewChange }) {
   function renderCard(entry, ctx) {
     const { vehicle: v, metrics, winterMetrics, chargeMin } = entry;
     const inCompare = Array.isArray(ctx.state.selectedIds) && ctx.state.selectedIds.includes(v.id);
-    const ps = v.powerKw ? `${Math.round(v.powerKw * 1.3596)} PS` : "";
+    const psVal = kwToPs(v.powerKw);
+    const ps = psVal ? `${fmt0.format(psVal)} PS` : "";
     const extraActionHtml = cardActionRenderer ? cardActionRenderer(v, ctx) : "";
 
     return `
@@ -265,7 +247,7 @@ export function initCatalog({ getAppContext, onRender, onViewChange }) {
           </div>
           <div class="cm-box">
             <div class="cm-label">Verbrauch / WLTP</div>
-            <div class="cm-val">${fmt1.format(metrics.realConsumption)} kWh</div>
+            <div class="cm-val">${fmt1.format(metrics.realConsumption)} kWh/100 km</div>
             <div class="cm-sub">${fmt0.format(v.wltpRangeKm)} km WLTP</div>
           </div>
           <div class="cm-box">
@@ -382,9 +364,9 @@ export function initCatalog({ getAppContext, onRender, onViewChange }) {
 
   // Event wiring
   els.quickWeather.addEventListener("click", (e) => {
-    const btn = e.target.closest("[data-preset]");
+    const btn = e.target.closest("[data-scenario]");
     if (!btn) return;
-    getAppContext().applyWeatherPreset(btn.dataset.preset);
+    getAppContext().applyWeatherScenario(btn.dataset.scenario);
   });
 
   els.presets.addEventListener("click", (e) => {

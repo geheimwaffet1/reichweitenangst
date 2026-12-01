@@ -1,10 +1,8 @@
 import { PROFILE_FACTORS, calculateMetrics } from "./domain.js";
+import { fmt0, fmt1, kwToPs } from "./format.js";
 import { calculateFastChargeContext } from "./insights-domain.js";
 
 export const MAX_COMPARE_VEHICLES = 3;
-
-const fmt0 = new Intl.NumberFormat("de-DE", { maximumFractionDigits: 0 });
-const fmt1 = new Intl.NumberFormat("de-DE", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 
 function normalizeFocus(selectedIds, focusedId) {
   if (focusedId && selectedIds.includes(focusedId)) return focusedId;
@@ -29,11 +27,13 @@ export function addVehicleToCompare(state = {}, id, { replaceFirstIfFull = false
 
   if (current.length >= MAX_COMPARE_VEHICLES) {
     if (replaceFirstIfFull) {
+      const replacedId = current[0];
       const next = [...current];
       next[0] = id;
       return {
         selectedIds: next,
         focusedId: id,
+        replacedId,
         status: "replaced",
       };
     }
@@ -263,8 +263,8 @@ export function buildComparisonRows(vehicles = [], conditions = {}) {
       "power",
       "Systemleistung",
       computed.map((c) => (c.vehicle.powerKw > 0 ? c.vehicle.powerKw : null)),
-      (x) => (x != null ? `${fmt0.format(x)} kW (${fmt0.format(Math.round(x * 1.3596))} PS)` : "k. A."),
-      null
+      (x) => (x != null ? `${fmt0.format(x)} kW (${fmt0.format(kwToPs(x))} PS)` : "k. A."),
+      "max"
     ),
   ];
 }
