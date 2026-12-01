@@ -8,19 +8,23 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <a href="#main-content" class="skip-link">Zum Inhalt springen</a>
+
   <header class="site-header">
-    <div class="container header-inner">
-      <a href="index.html" class="logo">
-        <span class="logo-mark" aria-hidden="true">⚡</span>
+    <div class="header-inner">
+      <a href="index.html" class="brand">
+        <span class="brand-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+        </span>
         Reichweitenangst
       </a>
       <nav class="nav" aria-label="Hauptnavigation">
-        <a href="index.html">Zur Startseite</a>
+        <a href="index.html">← Zur Reichweiten-Karte</a>
       </nav>
     </div>
   </header>
 
-  <main class="section">
+  <main id="main-content" class="section" tabindex="-1">
     <div class="container narrow legal">
       <p class="draft-note">
         <strong>Vorlage – vor der Veröffentlichung ausfüllen.</strong>
@@ -64,7 +68,7 @@
       <h2>Datenquellen und Lizenzen</h2>
       <ul>
         <li>Fahrzeugdaten: <a href="https://github.com/open-ev-data/open-ev-data-dataset" target="_blank" rel="noopener">OpenEV Data</a>, <a href="data/LICENSE-open-ev-data.txt">CDLA-Permissive-2.0</a>, ergänzt um eigene Einträge nach Herstellerangaben</li>
-        <li>Karte: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>-Mitwirkende</li>
+        <li>Kartenkacheln: © <a href="https://carto.com/" target="_blank" rel="noopener">CARTO</a> (Positron) und © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>-Mitwirkende</li>
         <li>Kartenbibliothek: <a href="https://leafletjs.com" target="_blank" rel="noopener">Leaflet</a>, <a href="vendor/leaflet/LICENSE">BSD-2-Clause</a></li>
         <li>Wetterdaten: <a href="https://open-meteo.com" target="_blank" rel="noopener">Open-Meteo</a>, CC BY 4.0</li>
       </ul>
@@ -72,8 +76,17 @@
   </main>
 
   <footer class="site-footer">
-    <div class="container">
-      <p><a href="index.html">Startseite</a> · <a href="impressum.html">Impressum</a> · <a href="datenschutz.html">Datenschutz</a></p>
+    <div class="footer-inner">
+      <div>
+        <span>Reichweitenangst · Mit Gelassenheit elektrisch unterwegs</span>
+      </div>
+      <div class="footer-links">
+        <a href="index.html">Startseite</a>
+        <span>·</span>
+        <a href="impressum.html" aria-current="page">Impressum</a>
+        <span>·</span>
+        <a href="datenschutz.html">Datenschutz</a>
+      </div>
     </div>
   </footer>
 </body>
