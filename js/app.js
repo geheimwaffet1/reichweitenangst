@@ -316,7 +316,9 @@ function renderControlReadouts() {
   });
 
   document.querySelectorAll("[data-soc]").forEach((btn) => {
-    btn.classList.toggle("active", Number(btn.dataset.soc) === state.soc);
+    const active = Number(btn.dataset.soc) === state.soc;
+    btn.classList.toggle("active", active);
+    btn.setAttribute("aria-pressed", String(active));
   });
 }
 
@@ -340,10 +342,10 @@ function renderActiveVehicles() {
       return `
         <div class="v-card ${isFocused ? "focused" : ""}" style="--slot-color:${color}" data-focus-id="${esc(v.id)}">
           <div class="v-card-top">
-            <div>
-              <div class="v-name">${esc(v.make)} ${esc(v.model)}</div>
-              <div class="v-meta">${esc(metaParts.join(" · "))}</div>
-            </div>
+            <button type="button" class="v-card-select" data-focus-id="${esc(v.id)}" aria-pressed="${isFocused}">
+              <span class="v-name">${esc(v.make)} ${esc(v.model)}</span>
+              <span class="v-meta">${esc(metaParts.join(" · "))}</span>
+            </button>
             ${removeButton}
           </div>
           <div class="v-card-metrics">
@@ -429,6 +431,32 @@ function wireEvents() {
     }
   });
 
+  function setDropdownOpen(input, list, isOpen) {
+    if (!list) return;
+    list.classList.toggle("open", isOpen);
+    input?.setAttribute("aria-expanded", String(isOpen));
+  }
+
+  function handleAutocompleteListKeydown(e, input, list) {
+    if (e.key === "Escape") {
+      e.preventDefault();
+      setDropdownOpen(input, list, false);
+      input?.focus();
+      return;
+    }
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      const options = [...list.querySelectorAll('[role="option"]')];
+      if (options.length === 0) return;
+      e.preventDefault();
+      const idx = options.indexOf(document.activeElement);
+      const nextIdx =
+        e.key === "ArrowDown"
+          ? (idx + 1) % options.length
+          : (idx - 1 + options.length) % options.length;
+      options[nextIdx]?.focus();
+    }
+  }
+
   // Quick vehicle search autocomplete
   const qInput = document.getElementById("quick-search");
   const qList = document.getElementById("quick-results");
@@ -457,31 +485,41 @@ function wireEvents() {
         })
         .join("");
     }
-    qList.classList.add("open");
+    setDropdownOpen(qInput, qList, true);
   }
 
   qInput?.addEventListener("focus", renderQuickSearchResults);
   qInput?.addEventListener("input", renderQuickSearchResults);
   qInput?.addEventListener("keydown", (e) => {
     if (e.key === "Escape") {
-      qList?.classList.remove("open");
+      setDropdownOpen(qInput, qList, false);
+    } else if (e.key === "ArrowDown") {
+      if (!qList?.classList.contains("open")) renderQuickSearchResults();
+      const first = qList?.querySelector('[role="option"]');
+      if (first) {
+        e.preventDefault();
+        first.focus();
+      }
     } else if (e.key === "Enter") {
       const first = qList?.querySelector("[data-pick-id]");
       if (first) {
         e.preventDefault();
         addToCompare(first.dataset.pickId, { replaceFirstIfFull: false, fitMap: true });
         qInput.value = "";
-        qList.classList.remove("open");
+        setDropdownOpen(qInput, qList, false);
       }
     }
   });
+
+  qList?.addEventListener("keydown", (e) => handleAutocompleteListKeydown(e, qInput, qList));
 
   qList?.addEventListener("click", (e) => {
     const btn = e.target.closest("[data-pick-id]");
     if (!btn) return;
     addToCompare(btn.dataset.pickId, { replaceFirstIfFull: false, fitMap: true });
     if (qInput) qInput.value = "";
-    qList.classList.remove("open");
+    setDropdownOpen(qInput, qList, false);
+    qInput?.focus();
   });
 
   // Active vehicle card click (focus / remove in multi-vehicle Vergleichsliste)
@@ -514,7 +552,7 @@ function wireEvents() {
         </button>`
       )
       .join("");
-    cList.classList.toggle("open", matches.length > 0);
+    setDropdownOpen(cInput, cList, matches.length > 0);
   }
 
   cInput?.addEventListener("focus", () => {
@@ -524,7 +562,14 @@ function wireEvents() {
   cInput?.addEventListener("input", renderCityResults);
   cInput?.addEventListener("keydown", (e) => {
     if (e.key === "Escape") {
-      cList?.classList.remove("open");
+      setDropdownOpen(cInput, cList, false);
+    } else if (e.key === "ArrowDown") {
+      if (!cList?.classList.contains("open")) renderCityResults();
+      const first = cList?.querySelector('[role="option"]');
+      if (first) {
+        e.preventDefault();
+        first.focus();
+      }
     } else if (e.key === "Enter") {
       const first = cList?.querySelector("[data-cname]");
       if (first) {
@@ -537,10 +582,12 @@ function wireEvents() {
           },
           true
         );
-        cList.classList.remove("open");
+        setDropdownOpen(cInput, cList, false);
       }
     }
   });
+
+  cList?.addEventListener("keydown", (e) => handleAutocompleteListKeydown(e, cInput, cList));
 
   cList?.addEventListener("click", (e) => {
     const btn = e.target.closest("[data-cname]");
@@ -553,13 +600,14 @@ function wireEvents() {
       },
       true
     );
-    cList.classList.remove("open");
+    setDropdownOpen(cInput, cList, false);
+    cInput?.focus();
   });
 
   // Dismiss dropdowns on outside click
   document.addEventListener("click", (e) => {
-    if (!e.target.closest(".search-wrap")) qList?.classList.remove("open");
-    if (!e.target.closest(".start-control")) cList?.classList.remove("open");
+    if (!e.target.closest(".search-wrap")) setDropdownOpen(qInput, qList, false);
+    if (!e.target.closest(".start-control")) setDropdownOpen(cInput, cList, false);
   });
 
   // GPS geolocation button

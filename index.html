@@ -9,6 +9,8 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <a href="#top" class="skip-link">Zum Hauptinhalt springen</a>
+
   <header class="site-header">
     <div class="header-inner">
       <a href="#top" class="brand" id="brand-home">
@@ -36,11 +38,11 @@
     </div>
   </header>
 
-  <main id="top">
+  <main id="top" tabindex="-1">
     <!-- ==================== VIEW 1: MAP WORKSPACE ==================== -->
     <section id="view-map" class="view active" aria-label="Reichweiten-Karte">
       <div class="workspace">
-        <aside class="sidebar">
+        <aside class="sidebar" aria-label="Fahrzeug- und Szenario-Steuerung">
           <div class="sidebar-intro">
             <h1>Wie weit kommst du wirklich?</h1>
             <p>Wähle bis zu 3 Fahrzeugvarianten, teste Sommer &amp; Winter und sieh sofort deine reale Reichweite ab deinem Startpunkt.</p>
@@ -63,6 +65,10 @@
                   type="text"
                   class="search-input"
                   id="quick-search"
+                  role="combobox"
+                  aria-autocomplete="list"
+                  aria-expanded="false"
+                  aria-controls="quick-results"
                   placeholder="Fahrzeugvariante suchen &amp; hinzufügen (z. B. ID.3, Model Y, Ioniq 5) …"
                   autocomplete="off"
                   aria-label="Fahrzeugvariante suchen und zur Vergleichsliste hinzufügen"
@@ -72,7 +78,7 @@
             </div>
 
             <div class="active-vehicles" id="active-vehicles" aria-live="polite"></div>
-            <div id="compare-delta-slot" class="compare-delta-slot"></div>
+            <div id="compare-delta-slot" class="compare-delta-slot" aria-live="polite"></div>
           </div>
 
           <!-- Weather Scenario & Driving Profile -->
@@ -80,7 +86,7 @@
             <div>
               <div class="section-head section-head-tight">
                 <span class="section-label">Wetterszenario</span>
-                <span class="fine-note weather-status" id="live-weather-status">Lade Wetter …</span>
+                <span class="fine-note weather-status" id="live-weather-status" aria-live="polite">Lade Wetter …</span>
               </div>
               <div class="chip-grid" id="weather-presets" role="group" aria-label="Wetterszenario">
                 <button type="button" class="chip weather-active" data-preset="live" aria-pressed="true">Aktuell</button>
@@ -123,10 +129,10 @@
                     <output id="soc-out" class="tabular">100 %</output>
                   </label>
                   <input type="range" id="soc-slider" min="10" max="100" step="1" value="100">
-                  <div class="mini-pills">
-                    <button type="button" class="mini-pill" data-soc="50">50 %</button>
-                    <button type="button" class="mini-pill" data-soc="80">80 % (Alltag)</button>
-                    <button type="button" class="mini-pill" data-soc="100">100 % (Reise)</button>
+                  <div class="mini-pills" role="group" aria-label="Ladestand Schnellauswahl">
+                    <button type="button" class="mini-pill" data-soc="50" aria-pressed="false">50 %</button>
+                    <button type="button" class="mini-pill" data-soc="80" aria-pressed="false">80 % (Alltag)</button>
+                    <button type="button" class="mini-pill active" data-soc="100" aria-pressed="true">100 % (Reise)</button>
                   </div>
                 </div>
 
@@ -179,13 +185,17 @@
                   type="text"
                   class="start-input"
                   id="city-search"
+                  role="combobox"
+                  aria-autocomplete="list"
+                  aria-expanded="false"
+                  aria-controls="city-results"
                   value="Frankfurt am Main"
                   placeholder="Startpunkt suchen (Stadt in DACH) …"
                   autocomplete="off"
                   aria-label="Startpunkt suchen"
                 >
               </div>
-              <button type="button" class="btn-ghost" id="btn-locate" title="Aktuellen Standort als Startpunkt verwenden">
+              <button type="button" class="btn-ghost" id="btn-locate" title="Aktuellen Standort als Startpunkt verwenden" aria-label="Aktuellen Standort per GPS als Startpunkt verwenden">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/></svg>
                 GPS
               </button>
@@ -256,7 +266,7 @@
 
   <!-- Mount containers for Ticket #8: Persistent Vergleichs-Dock & Vergleichs-Modal -->
   <div class="compare-dock" id="compare-dock" role="region" aria-label="Vergleichs-Dock"></div>
-  <div class="modal-backdrop" id="compare-modal" role="dialog" aria-modal="true" aria-labelledby="cmp-modal-title"></div>
+  <div class="modal-backdrop" id="compare-modal" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="cmp-modal-title"></div>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
