@@ -1,4 +1,4 @@
-import { DETOUR_FACTOR, haversineKm } from "./domain.js";
+import { DETOUR_FACTOR, estimateChargeMinutes, haversineKm } from "./domain.js";
 
 export function calculateReachableCities({
   start,
@@ -125,8 +125,7 @@ export function calculateFastChargeContext(vehicle, metrics = {}) {
 
   const batteryNetKwh = Number(vehicle?.batteryNetKwh) || 0;
   const energy70 = batteryNetKwh * 0.7;
-  const avgDcKw = Math.max(25, dcMaxKw * 0.66);
-  const chargeMin = Math.max(14, Math.min(60, Math.round((energy70 / avgDcKw) * 60)));
+  const chargeMin = estimateChargeMinutes({ batteryNetKwh, dcMaxKw });
 
   const range = Number.isFinite(metrics?.range) ? metrics.range : 0;
   const realConsumption = Number(metrics?.realConsumption) || 0;

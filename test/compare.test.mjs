@@ -1,5 +1,6 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
+import { createCustomVehicle } from "../js/domain.js";
 import {
   MAX_COMPARE_VEHICLES,
   addVehicleToCompare,
@@ -45,6 +46,7 @@ describe("addVehicleToCompare", () => {
 
     const replaced = addVehicleToCompare(fullState, "v-4", { replaceFirstIfFull: true });
     assert.equal(replaced.status, "replaced");
+    assert.equal(replaced.replacedId, "v-1");
     assert.deepEqual(replaced.selectedIds, ["v-4", "v-2", "v-3"]);
     assert.equal(replaced.focusedId, "v-4");
     assert.deepEqual(fullState.selectedIds, ["v-1", "v-2", "v-3"]);
@@ -225,10 +227,14 @@ describe("buildComparisonRows", () => {
     assert.equal(byId.chargeTime.cells[2].formatted, "k. A.");
     assert.deepEqual([...byId.chargeTime.bestIndices], [0]);
 
-    // Karosserie / Antrieb & Systemleistung have no best highlighting
+    // Karosserie / Antrieb has no best highlighting; Systemleistung highlights max powerKw
     assert.equal(byId.bodyDrivetrain.bestIndices.size, 0);
     assert.equal(byId.bodyDrivetrain.cells[0].formatted, "Limousine · RWD");
-    assert.equal(byId.power.bestIndices.size, 0);
+    assert.equal(byId.power.direction, "max");
+    assert.deepEqual([...byId.power.bestIndices], [0]);
+    assert.equal(byId.power.cells[0].isBest, true);
+    assert.equal(byId.power.cells[1].isBest, false);
+    assert.equal(byId.power.cells[2].isBest, false);
     assert.equal(byId.power.cells[0].formatted, "210 kW (286 PS)");
     assert.equal(byId.power.cells[2].formatted, "k. A.");
   });
@@ -245,14 +251,37 @@ describe("buildComparisonRows", () => {
       assert.equal(row.bestIndices.size, 0, `identical-vehicle row ${row.id} should have no best highlight`);
     }
 
-    // One vehicle with DC and one with null/0 DC -> only 1 valid value -> no best highlight for DC/charge/oneStop
+    // One vehicle with DC/power and one with null DC/power -> only 1 valid value -> no best highlight
     const partialDcRows = buildComparisonRows([carA, carC], conditions);
     const partialById = Object.fromEntries(partialDcRows.map((r) => [r.id, r]));
     assert.equal(partialById.dcMax.bestIndices.size, 0);
     assert.equal(partialById.chargeTime.bestIndices.size, 0);
     assert.equal(partialById.oneStopRange.bestIndices.size, 0);
+    assert.equal(partialById.power.bestIndices.size, 0);
     // Meanwhile batteryNet still highlights carC (100 vs 80)
     assert.deepEqual([...partialById.batteryNet.bestIndices], [1]);
+  });
+
+  it("treats Eigenes Fahrzeug as having no DC or power specs so it never beats real cars with fabricated values", () => {
+    const custom = createCustomVehicle();
+    const rows = buildComparisonRows([carB, custom], conditions);
+    const byId = Object.fromEntries(rows.map((r) => [r.id, r]));
+
+    assert.equal(byId.dcMax.cells[1].value, null);
+    assert.equal(byId.dcMax.cells[1].formatted, "k. A.");
+    assert.equal(byId.dcMax.bestIndices.size, 0);
+
+    assert.equal(byId.chargeTime.cells[1].value, null);
+    assert.equal(byId.chargeTime.cells[1].formatted, "k. A.");
+    assert.equal(byId.chargeTime.bestIndices.size, 0);
+
+    assert.equal(byId.oneStopRange.cells[1].value, null);
+    assert.equal(byId.oneStopRange.cells[1].formatted, "k. A.");
+    assert.equal(byId.oneStopRange.bestIndices.size, 0);
+
+    assert.equal(byId.power.cells[1].value, null);
+    assert.equal(byId.power.cells[1].formatted, "k. A.");
+    assert.equal(byId.power.bestIndices.size, 0);
   });
 
   it("applies rain and driving profile to current range while keeping Mild/Winter/Frost at Autobahn 120 dry, and handles empty input", () => {

@@ -1,29 +1,11 @@
-import { PROFILE_FACTORS, SLOT_COLORS } from "./domain.js";
+import { SLOT_COLORS, getProfileLabel } from "./domain.js";
+import { esc, fmt0 } from "./format.js";
 import {
   MAX_COMPARE_VEHICLES,
   computeRangeDelta,
   buildComparisonRows,
 } from "./compare-domain.js";
 import { registerCatalogCardAction } from "./catalog.js";
-
-const fmt0 = new Intl.NumberFormat("de-DE", { maximumFractionDigits: 0 });
-
-const PROFILE_LABELS = {
-  [String(PROFILE_FACTORS.city.value)]: "Stadt",
-  [String(PROFILE_FACTORS.country.value)]: "Landstraße",
-  [String(PROFILE_FACTORS.highway120.value)]: "Autobahn 120 km/h",
-  [String(PROFILE_FACTORS.highway150.value)]: "Autobahn 150 km/h",
-};
-
-function esc(value) {
-  return String(value ?? "").replace(/[&<>"']/g, (ch) => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#39;",
-  })[ch]);
-}
 
 function buildDockMarkup() {
   return `
@@ -156,7 +138,7 @@ export function initCompare({ getAppContext, onRender }) {
     if (entries.length === 0) return;
 
     const conditions = ctx.getConditions();
-    const profileLabel = PROFILE_LABELS[String(conditions.profile)] || "Autobahn";
+    const profileLabel = getProfileLabel(conditions.profile);
     const rainPart = conditions.rain ? " · Regen/Gegenwind" : "";
     const reservePart = conditions.reserve ? " · 10 % Reserve" : " · ohne Reserve";
 

@@ -1,7 +1,7 @@
 import { DACH_CITIES, DEFAULT_START_POINT } from "./cities.js";
 import {
   SLOT_COLORS,
-  WEATHER_PRESETS,
+  WEATHER_SCENARIOS,
   PROFILE_FACTORS,
   parseVehicles,
   pickDefaultVehicle,
@@ -11,6 +11,7 @@ import {
   searchCities,
   searchVehicles,
 } from "./domain.js";
+import { esc, fmt0, fmt1 } from "./format.js";
 import { createRangeMap } from "./map.js";
 import { initInsights } from "./insights.js";
 import { initCatalog } from "./catalog.js";
@@ -22,27 +23,14 @@ import {
 } from "./compare-domain.js";
 import { initCompare } from "./compare.js";
 
-const fmt0 = new Intl.NumberFormat("de-DE", { maximumFractionDigits: 0 });
-const fmt1 = new Intl.NumberFormat("de-DE", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-
-function esc(value) {
-  return String(value ?? "").replace(/[&<>"']/g, (ch) => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#39;",
-  })[ch]);
-}
-
 let vehicles = [];
 let customVehicle = createCustomVehicle();
 let mapApi = null;
 let weatherReqId = 0;
 let toastTimer = null;
 
-const weatherPresets = Object.fromEntries(
-  Object.entries(WEATHER_PRESETS).map(([key, val]) => [key, { ...val }])
+const weatherScenarios = Object.fromEntries(
+  Object.entries(WEATHER_SCENARIOS).map(([key, val]) => [key, { ...val }])
 );
 
 const state = {
@@ -50,9 +38,9 @@ const state = {
   selectedIds: [],
   focusedId: null,
   start: { ...DEFAULT_START_POINT },
-  weatherPreset: "live",
-  liveTemp: weatherPresets.live.temp,
-  temp: weatherPresets.live.temp,
+  weatherScenario: "live",
+  liveTemp: weatherScenarios.live.temp,
+  temp: weatherScenarios.live.temp,
   rain: false,
   profile: PROFILE_FACTORS.highway120.value,
   soc: 100,
@@ -131,7 +119,7 @@ export function getAppContext() {
     removeFromCompare,
     focusVehicle,
     activateCustomVehicle,
-    applyWeatherPreset,
+    applyWeatherScenario,
     switchView,
     renderAll,
     showToast,
@@ -169,8 +157,13 @@ export function addToCompare(id, { replaceFirstIfFull = false, fitMap = true } =
     renderAll(fitMap);
     showToast(`${vehicle.make} ${vehicle.model} zur Vergleichsliste hinzugefügt.`);
   } else if (res.status === "replaced") {
+    const replaced = res.replacedId ? getVehicleById(res.replacedId) : null;
     renderAll(fitMap);
-    showToast(`Erstes Fahrzeug ersetzt (max. ${MAX_COMPARE_VEHICLES} im Vergleich).`);
+    showToast(
+      replaced
+        ? `${replaced.make} ${replaced.model} wurde auf der Karte durch ${vehicle.make} ${vehicle.model} ersetzt (max. ${MAX_COMPARE_VEHICLES} im Vergleich).`
+        : `${vehicle.make} ${vehicle.model} ersetzt das erste Fahrzeug (max. ${MAX_COMPARE_VEHICLES} im Vergleich).`
+    );
   } else if (res.status === "already-selected") {
     renderAll(false);
     showToast(`${vehicle.make} ${vehicle.model} ist bereits im Vergleich.`);
@@ -208,20 +201,27 @@ export function selectVehicle(id, { fitMap = true } = {}) {
 }
 
 export function activateCustomVehicle() {
-  const res = addVehicleToCompare(state, "custom", { replaceFirstIfFull: true });
+  const res = addVehicleToCompare(state, "custom", { replaceFirstIfFull: false });
+  if (res.status === "full") {
+    showToast(
+      `Maximal ${MAX_COMPARE_VEHICLES} Fahrzeuge in der Vergleichsliste – entferne erst eines für ein Eigenes Fahrzeug.`
+    );
+    return res;
+  }
   state.selectedIds = res.selectedIds;
   state.focusedId = res.focusedId;
   const fineTune = document.getElementById("fine-tune");
   if (fineTune) fineTune.open = true;
-  renderAll(true);
+  renderAll(res.status === "added");
   showToast("Eigenes Fahrzeug aktiv – Werte in den Feineinstellungen anpassbar.");
+  return res;
 }
 
-export function applyWeatherPreset(presetKey) {
-  const preset = weatherPresets[presetKey];
-  if (!preset) return;
-  state.weatherPreset = presetKey;
-  state.temp = preset.temp;
+export function applyWeatherScenario(scenarioKey) {
+  const scenario = weatherScenarios[scenarioKey];
+  if (!scenario) return;
+  state.weatherScenario = scenarioKey;
+  state.temp = scenario.temp;
   const tempSlider = document.getElementById("temp-slider");
   if (tempSlider) tempSlider.value = String(state.temp);
   renderAll(false);
@@ -265,12 +265,12 @@ async function fetchLiveWeather(lat, lng, place) {
     if (typeof temp !== "number" || reqId !== weatherReqId) return;
 
     state.liveTemp = Math.round(temp);
-    weatherPresets.live.temp = state.liveTemp;
-    const liveBtn = document.querySelector('#weather-presets [data-preset="live"]');
+    weatherScenarios.live.temp = state.liveTemp;
+    const liveBtn = document.querySelector('#weather-scenarios [data-scenario="live"]');
     if (liveBtn) liveBtn.textContent = `Aktuell ${state.liveTemp} °C`;
     if (statusEl) statusEl.textContent = `Open-Meteo: ${state.liveTemp} °C (${place})`;
 
-    if (state.weatherPreset === "live") {
+    if (state.weatherScenario === "live") {
       state.temp = state.liveTemp;
       const tempSlider = document.getElementById("temp-slider");
       if (tempSlider) tempSlider.value = String(state.temp);
@@ -288,7 +288,7 @@ function renderControlReadouts() {
   const fineSummary = document.getElementById("fine-summary");
   const customBatOut = document.getElementById("custom-bat-out");
   const customConsOut = document.getElementById("custom-cons-out");
-  const customSliders = document.getElementById("custom-car-sliders");
+  const ownVehicleSliders = document.getElementById("own-vehicle-sliders");
 
   if (socOut) socOut.textContent = `${state.soc} %`;
   if (tempOut) tempOut.textContent = `${state.temp} °C`;
@@ -299,12 +299,12 @@ function renderControlReadouts() {
   if (customConsOut) {
     customConsOut.textContent = `${fmt1.format(customVehicle.wltpConsumptionKwh100km)} kWh/100 km`;
   }
-  if (customSliders) {
-    customSliders.hidden = !state.selectedIds.includes("custom");
+  if (ownVehicleSliders) {
+    ownVehicleSliders.hidden = !state.selectedIds.includes("custom");
   }
 
-  document.querySelectorAll("#weather-presets .chip").forEach((btn) => {
-    const active = btn.dataset.preset === state.weatherPreset;
+  document.querySelectorAll("#weather-scenarios .chip").forEach((btn) => {
+    const active = btn.dataset.scenario === state.weatherScenario;
     btn.classList.toggle("weather-active", active);
     btn.setAttribute("aria-pressed", String(active));
   });
@@ -414,8 +414,7 @@ function wireEvents() {
   });
 
   document.getElementById("btn-open-catalog")?.addEventListener("click", () => switchView("catalog"));
-  document.getElementById("btn-back-to-map")?.addEventListener("click", () => switchView("map", false));
-  document.getElementById("btn-custom-car")?.addEventListener("click", activateCustomVehicle);
+  document.getElementById("btn-own-vehicle")?.addEventListener("click", activateCustomVehicle);
 
   document.getElementById("nav-wissen")?.addEventListener("click", (e) => {
     const target = document.getElementById("wissen");
@@ -613,7 +612,7 @@ function wireEvents() {
   // GPS geolocation button
   document.getElementById("btn-locate")?.addEventListener("click", () => {
     if (!navigator.geolocation) {
-      showToast("Standortbestimmung im Browser nicht verfügbar.");
+      showToast("GPS-Ermittlung im Browser nicht verfügbar.");
       return;
     }
     showToast("Startpunkt wird per GPS ermittelt …");
@@ -627,10 +626,10 @@ function wireEvents() {
     );
   });
 
-  // Weather presets
-  document.getElementById("weather-presets")?.addEventListener("click", (e) => {
-    const btn = e.target.closest("[data-preset]");
-    if (btn) applyWeatherPreset(btn.dataset.preset);
+  // Weather scenarios
+  document.getElementById("weather-scenarios")?.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-scenario]");
+    if (btn) applyWeatherScenario(btn.dataset.scenario);
   });
 
   // Rain / headwind toggle
@@ -664,7 +663,7 @@ function wireEvents() {
 
   document.getElementById("temp-slider")?.addEventListener("input", (e) => {
     state.temp = Number(e.target.value);
-    state.weatherPreset = "custom";
+    state.weatherScenario = "custom";
     renderAll(false);
   });
 
@@ -728,10 +727,6 @@ async function loadCatalog() {
 
   const headerCount = document.getElementById("header-count");
   if (headerCount) headerCount.textContent = vehicles.length > 0 ? String(vehicles.length) : "0";
-  const placeholderCount = document.getElementById("catalog-placeholder-count");
-  if (placeholderCount) {
-    placeholderCount.textContent = vehicles.length > 0 ? String(vehicles.length) : "0";
-  }
 
   const defaultVehicle = pickDefaultVehicle(vehicles) || customVehicle;
   state.selectedIds = [defaultVehicle.id];

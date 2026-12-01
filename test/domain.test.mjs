@@ -4,8 +4,11 @@ import { readFileSync } from "node:fs";
 import {
   DETOUR_FACTOR,
   SLOT_COLORS,
-  WEATHER_PRESETS,
+  WEATHER_SCENARIOS,
   PROFILE_FACTORS,
+  getProfileLabel,
+  estimateChargeMinutes,
+  matchesVehicleQuery,
   temperatureFactor,
   calculateMetrics,
   parseVehicles,
@@ -19,17 +22,36 @@ import {
 import { DACH_CITIES, DEFAULT_START_POINT } from "../js/cities.js";
 
 describe("domain constants and temperatureFactor", () => {
-  it("exports canonical constants for detour factor, slot colors, weather presets, and driving profiles", () => {
+  it("exports canonical constants for detour factor, slot colors, weather scenarios, and driving profiles", () => {
     assert.equal(DETOUR_FACTOR, 1.25);
     assert.deepEqual(SLOT_COLORS, ["#059669", "#2563eb", "#d97706"]);
-    assert.equal(WEATHER_PRESETS.mild.temp, 18);
-    assert.equal(WEATHER_PRESETS.summer.temp, 32);
-    assert.equal(WEATHER_PRESETS.winter.temp, 0);
-    assert.equal(WEATHER_PRESETS.frost.temp, -10);
+    assert.equal(WEATHER_SCENARIOS.mild.temp, 18);
+    assert.equal(WEATHER_SCENARIOS.summer.temp, 32);
+    assert.equal(WEATHER_SCENARIOS.winter.temp, 0);
+    assert.equal(WEATHER_SCENARIOS.frost.temp, -10);
     assert.equal(PROFILE_FACTORS.city.value, 1.0);
     assert.equal(PROFILE_FACTORS.country.value, 1.1);
     assert.equal(PROFILE_FACTORS.highway120.value, 1.3);
     assert.equal(PROFILE_FACTORS.highway150.value, 1.6);
+  });
+
+  it("maps driving profile factors to canonical German labels via getProfileLabel", () => {
+    assert.equal(getProfileLabel(1.0), "Stadt");
+    assert.equal(getProfileLabel(1.1), "Landstraße");
+    assert.equal(getProfileLabel(1.3), "Autobahn 120 km/h");
+    assert.equal(getProfileLabel(1.6), "Autobahn 150 km/h");
+    assert.equal(getProfileLabel(9.9), "Autobahn");
+  });
+
+  it("estimates 10-80% DC charge duration via estimateChargeMinutes", () => {
+    assert.equal(estimateChargeMinutes({ batteryNetKwh: 77, dcMaxKw: 135 }), 36);
+    assert.equal(estimateChargeMinutes({ batteryNetKwh: 94.9, dcMaxKw: 270 }), 22);
+    assert.equal(estimateChargeMinutes({ batteryNetKwh: 26.8, dcMaxKw: 30 }), 45);
+    assert.equal(estimateChargeMinutes({ batteryNetKwh: 40, dcMaxKw: 350 }), 14);
+    assert.equal(estimateChargeMinutes({ batteryNetKwh: 120, dcMaxKw: 50 }), 60);
+    assert.equal(estimateChargeMinutes({ batteryNetKwh: 65, dcMaxKw: null }), null);
+    assert.equal(estimateChargeMinutes({ batteryNetKwh: 65, dcMaxKw: 0 }), null);
+    assert.equal(estimateChargeMinutes(null), null);
   });
 
   it("returns 1.0 in the neutral temperature band (20..25 °C)", () => {
@@ -192,7 +214,7 @@ describe("parseVehicles and pickDefaultVehicle", () => {
 });
 
 describe("createCustomVehicle", () => {
-  it("creates an Eigenes Fahrzeug with defaults and computes derived WLTP range", () => {
+  it("creates an Eigenes Fahrzeug with defaults, null DC/AC, and derived WLTP range", () => {
     const custom = createCustomVehicle();
     assert.equal(custom.id, "custom");
     assert.equal(custom.make, "Eigenes Fahrzeug");
@@ -200,11 +222,20 @@ describe("createCustomVehicle", () => {
     assert.equal(custom.batteryNetKwh, 65);
     assert.equal(custom.wltpConsumptionKwh100km, 15.5);
     assert.equal(custom.wltpRangeKm, 419);
+    assert.equal(custom.dcMaxKw, null);
+    assert.equal(custom.acMaxKw, null);
   });
 
-  it("applies custom battery and consumption values and works with calculateMetrics", () => {
-    const custom = createCustomVehicle({ batteryNetKwh: 80, wltpConsumptionKwh100km: 16 });
+  it("applies custom battery, consumption, and optional DC/AC values and works with calculateMetrics", () => {
+    const custom = createCustomVehicle({
+      batteryNetKwh: 80,
+      wltpConsumptionKwh100km: 16,
+      dcMaxKw: 175,
+      acMaxKw: 22,
+    });
     assert.equal(custom.wltpRangeKm, 500);
+    assert.equal(custom.dcMaxKw, 175);
+    assert.equal(custom.acMaxKw, 22);
     const m = calculateMetrics(custom, { temp: 22, profile: 1.0, soc: 100, reserve: false });
     assert.equal(m.range, 500);
     assert.equal(m.returnRange, 250);
@@ -285,7 +316,12 @@ describe("searchVehicles and real catalog smoke check", () => {
     ],
   });
 
-  it("matches multi-token queries case-insensitively across make, model, body style, and drivetrain", () => {
+  it("matches multi-token queries case-insensitively via matchesVehicleQuery and searchVehicles", () => {
+    assert.equal(matchesVehicleQuery(sampleVehicles[1], "volkswagen pro s"), true);
+    assert.equal(matchesVehicleQuery(sampleVehicles[1], "audi"), false);
+    assert.equal(matchesVehicleQuery(sampleVehicles[0], ""), true);
+    assert.equal(matchesVehicleQuery(null, "audi"), false);
+
     const id3 = searchVehicles(sampleVehicles, "volkswagen pro s", 10);
     assert.deepEqual(
       id3.map((v) => v.model),

@@ -33,7 +33,6 @@ export function createRangeMap(
       renderCityMarkers() {},
       panTo() {},
       invalidateSize() {},
-      onMapClick() {},
     };
   }
 
@@ -45,7 +44,6 @@ export function createRangeMap(
   L.control.zoom({ position: "bottomright" }).addTo(map);
 
   let tileLayer = null;
-  let clickHandler = onMapClick;
 
   function setTileStyle(style) {
     const cfg = TILE_CONFIG[style] || TILE_CONFIG.light;
@@ -74,8 +72,8 @@ export function createRangeMap(
   }).addTo(map);
 
   map.on("click", (event) => {
-    if (typeof clickHandler === "function") {
-      clickHandler({ lat: event.latlng.lat, lng: event.latlng.lng });
+    if (typeof onMapClick === "function") {
+      onMapClick({ lat: event.latlng.lat, lng: event.latlng.lng });
     }
   });
 
@@ -138,7 +136,7 @@ export function createRangeMap(
   function renderCityMarkers(cities = []) {
     citiesLayer.clearLayers();
     for (const city of cities) {
-      const km = city.roadKm ?? city.road ?? 0;
+      const km = city.roadKm ?? 0;
       const icon = L.divIcon({
         className: "",
         html: `<div class="city-pin ${city.returnOk ? "return" : ""}"></div>`,
@@ -166,10 +164,6 @@ export function createRangeMap(
     map.invalidateSize();
   }
 
-  function setOnMapClick(fn) {
-    clickHandler = fn;
-  }
-
   return {
     isAvailable: true,
     setTileStyle,
@@ -178,6 +172,5 @@ export function createRangeMap(
     renderCityMarkers,
     panTo,
     invalidateSize,
-    onMapClick: setOnMapClick,
   };
 }

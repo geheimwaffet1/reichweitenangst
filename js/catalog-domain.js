@@ -1,4 +1,6 @@
-import { calculateMetrics } from "./domain.js";
+import { calculateMetrics, estimateChargeMinutes, matchesVehicleQuery } from "./domain.js";
+
+export { estimateChargeMinutes };
 
 export const CATALOG_PRESETS = Object.freeze([
   Object.freeze({ id: "all", label: "Alle Fahrzeuge" }),
@@ -31,15 +33,6 @@ export const DEFAULT_CATALOG_FILTERS = Object.freeze({
   sort: "real-desc",
   page: 1,
 });
-
-export function estimateChargeMinutes(vehicle) {
-  if (!vehicle || !(vehicle.dcMaxKw > 0) || !(vehicle.batteryNetKwh > 0)) {
-    return null;
-  }
-  const energy70 = vehicle.batteryNetKwh * 0.7;
-  const avgDc = Math.max(25, vehicle.dcMaxKw * 0.66);
-  return Math.max(14, Math.min(60, Math.round((energy70 / avgDc) * 60)));
-}
 
 const BODY_STYLE_ORDER = [
   "SUV / Crossover",
@@ -127,12 +120,7 @@ export function filterAndSortCatalog(vehicles = [], conditions = {}, filters = {
     const winterMetrics = calculateMetrics(vehicle, winterConditions);
     const chargeMin = estimateChargeMinutes(vehicle);
 
-    if (tokens.length > 0) {
-      const hay =
-        vehicle.searchText ||
-        `${vehicle.make} ${vehicle.model} ${vehicle.bodyStyle || ""} ${vehicle.drivetrain || ""}`.toLowerCase();
-      if (!tokens.every((tok) => hay.includes(tok))) continue;
-    }
+    if (tokens.length > 0 && !matchesVehicleQuery(vehicle, tokens)) continue;
     if (f.brand && vehicle.make !== f.brand) continue;
     if (bodySet.size > 0 && !bodySet.has(vehicle.bodyStyle)) continue;
     if (f.drivetrain && vehicle.drivetrain !== f.drivetrain) continue;

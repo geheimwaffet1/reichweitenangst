@@ -1,5 +1,6 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
+import { createCustomVehicle } from "../js/domain.js";
 import {
   calculateReachableCities,
   calculateCommuteCheck,
@@ -251,5 +252,19 @@ describe("calculateFastChargeContext", () => {
     assert.equal(zeroDc.acMaxKw, null);
     assert.equal(zeroDc.chargeMin, null);
     assert.equal(zeroDc.oneStopKm, null);
+
+    const customFallback = calculateFastChargeContext(createCustomVehicle(), {
+      range: 280,
+      realConsumption: 20.5,
+    });
+    assert.deepEqual(customFallback, {
+      hasDc: false,
+      dcMaxKw: null,
+      is800v: false,
+      acMaxKw: null,
+      chargeMin: null,
+      addedKm: null,
+      oneStopKm: null,
+    });
   });
 });
