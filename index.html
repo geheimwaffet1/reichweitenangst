@@ -3,230 +3,264 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Reichweitenangst</title>
-  <meta name="description" content="Wie weit kommt dein E-Auto wirklich? Reichweitenrechner, Tipps und Fakten gegen die Reichweitenangst.">
+  <title>Reichweitenangst – Interaktive E-Auto Reichweiten-Karte</title>
+  <meta name="description" content="Wie weit kommt dein E-Auto wirklich? Interaktive Reichweiten-Karte mit realen Wetterszenarien, Fahrprofilen und Fahrzeugkatalog für Deutschland.">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <header class="site-header">
-    <div class="container header-inner">
-      <a href="#" class="logo">
-        <span class="logo-mark" aria-hidden="true">⚡</span>
+    <div class="header-inner">
+      <a href="#top" class="brand" id="brand-home">
+        <span class="brand-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+        </span>
         Reichweitenangst
       </a>
-      <nav class="nav" aria-label="Hauptnavigation">
-        <a href="#rechner">Rechner</a>
-        <a href="#karte">Karte</a>
-        <a href="#tipps">Tipps</a>
-        <a href="#fakten">Fakten</a>
-        <a href="#faq">FAQ</a>
+
+      <nav class="view-tabs" aria-label="Ansichten">
+        <button type="button" class="view-tab active" data-view="map" aria-pressed="true">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>
+          Reichweiten-Karte
+        </button>
+        <button type="button" class="view-tab" data-view="catalog" aria-pressed="false">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="9" y1="4" x2="9" y2="20"/></svg>
+          Fahrzeugkatalog
+          <span class="count-pill tabular" id="header-count">–</span>
+        </button>
       </nav>
+
+      <div class="header-actions">
+        <a href="#wissen" class="nav-link" id="nav-wissen">Fakten &amp; Tipps</a>
+      </div>
     </div>
   </header>
 
-  <main>
-    <section class="hero">
-      <div class="container">
-        <p class="eyebrow">E-Mobilität ohne Bauchschmerzen</p>
-        <h1>Reichweitenangst?<br><span class="accent">Muss nicht sein.</span></h1>
-        <p class="lead">
-          Wie weit kommt dein E-Auto wirklich – im Winter, auf der Autobahn, mit halbvollem Akku?
-          Rechne es aus und erfahre, wie du entspannt ans Ziel kommst.
-        </p>
-        <a href="#rechner" class="button">Reichweite berechnen</a>
-      </div>
-    </section>
+  <main id="top">
+    <!-- ==================== VIEW 1: MAP WORKSPACE ==================== -->
+    <section id="view-map" class="view active" aria-label="Reichweiten-Karte">
+      <div class="workspace">
+        <aside class="sidebar">
+          <div class="sidebar-intro">
+            <h1>Wie weit kommst du wirklich?</h1>
+            <p>Wähle eine Fahrzeugvariante, teste Sommer &amp; Winter und sieh sofort deine reale Reichweite ab deinem Startpunkt.</p>
+          </div>
 
-    <section id="rechner" class="section">
-      <div class="container">
-        <h2>Reichweitenrechner</h2>
-        <p class="section-intro">Eine grobe Schätzung auf Basis von Akkugröße, Verbrauch und Bedingungen.</p>
-
-        <div class="calculator">
-          <form id="range-form" class="calc-form">
-            <div class="model-picker">
-              <label class="field">
-                <span class="field-label">Marke</span>
-                <select id="brand">
-                  <option value="">Eigene Werte</option>
-                </select>
-              </label>
-              <label class="field">
-                <span class="field-label">Modell</span>
-                <select id="model" disabled>
-                  <option value="">Erst Marke wählen</option>
-                </select>
-              </label>
+          <!-- Active Vehicle Selection / Search -->
+          <div class="vehicle-section">
+            <div class="section-head">
+              <span class="section-label" id="active-vehicles-label">Aktive Fahrzeugvariante</span>
+              <div class="section-actions">
+                <button type="button" class="text-btn" id="btn-custom-car">+ Eigenes Fahrzeug</button>
+                <button type="button" class="text-btn" id="btn-open-catalog">Katalog →</button>
+              </div>
             </div>
 
-            <label class="field">
-              <span class="field-label">Nutzbare Akkukapazität <output id="battery-out">60 kWh</output></span>
-              <input type="range" id="battery" min="10" max="140" step="0.1" value="60">
-            </label>
+            <div class="search-wrap">
+              <div class="search-input-box">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input
+                  type="text"
+                  class="search-input"
+                  id="quick-search"
+                  placeholder="Fahrzeugvariante suchen (z. B. ID.3, Model Y, Ioniq 5) …"
+                  autocomplete="off"
+                  aria-label="Fahrzeugvariante suchen"
+                >
+              </div>
+              <div class="autocomplete-list" id="quick-results" role="listbox" aria-label="Suchvorschläge Fahrzeugvarianten"></div>
+            </div>
 
-            <label class="field">
-              <span class="field-label">Aktueller Ladestand <output id="soc-out">100 %</output></span>
-              <input type="range" id="soc" min="5" max="100" step="1" value="100">
-            </label>
-
-            <label class="field">
-              <span class="field-label">WLTP-Verbrauch <output id="consumption-out">15 kWh/100 km</output></span>
-              <input type="range" id="consumption" min="9" max="30" step="0.1" value="15">
-            </label>
-
-            <label class="field">
-              <span class="field-label">Außentemperatur <output id="temp-out">15 °C</output></span>
-              <span class="field-hint" id="temp-hint"></span>
-              <input type="range" id="temp" min="-20" max="40" step="1" value="15">
-            </label>
-
-            <label class="field">
-              <span class="field-label">Fahrprofil</span>
-              <select id="profile">
-                <option value="1.0">Stadt (bis 50 km/h)</option>
-                <option value="1.1">Landstraße (bis 100 km/h)</option>
-                <option value="1.3" selected>Autobahn (ca. 120 km/h)</option>
-                <option value="1.6">Autobahn (ca. 150 km/h)</option>
-              </select>
-            </label>
-
-            <label class="field checkbox">
-              <input type="checkbox" id="reserve" checked>
-              <span>10 % Reserve einplanen</span>
-            </label>
-          </form>
-
-          <div class="calc-result" aria-live="polite">
-            <p class="result-label">Geschätzte Reichweite</p>
-            <p class="result-value"><span id="range-km">0</span> km</p>
-            <div class="meter" aria-hidden="true"><div class="meter-fill" id="meter-fill"></div></div>
-            <dl class="result-details">
-              <div><dt>Realer Verbrauch</dt><dd id="real-consumption">–</dd></div>
-              <div><dt>Verfügbare Energie</dt><dd id="energy">–</dd></div>
-            </dl>
-            <p class="result-note" id="result-note"></p>
+            <div class="active-vehicles" id="active-vehicles" aria-live="polite"></div>
+            <div id="compare-delta-slot" class="compare-delta-slot"></div>
           </div>
-        </div>
-        <p class="disclaimer">
-          Alle Werte sind Näherungen. Fahrstil, Steigungen, Wind, Zuladung und Fahrzeugmodell beeinflussen die tatsächliche Reichweite.
-          Fahrzeugdaten: <a href="https://github.com/open-ev-data/open-ev-data-dataset" target="_blank" rel="noopener">OpenEV Data</a><span id="data-info"></span>,
-          WLTP-Verbrauch berechnet aus nutzbarer Akkukapazität und WLTP-Reichweite.
-        </p>
 
-        <div id="karte" class="map-block">
-          <div class="map-header">
+          <!-- Weather Scenario & Driving Profile -->
+          <div class="control-block">
             <div>
-              <h3>Reichweite auf der Karte</h3>
-              <p class="section-intro">Nutze deinen Standort oder klicke auf die Karte, um einen Startpunkt zu setzen.</p>
+              <div class="section-head section-head-tight">
+                <span class="section-label">Wetterszenario</span>
+                <span class="fine-note weather-status" id="live-weather-status">Lade Wetter …</span>
+              </div>
+              <div class="chip-grid" id="weather-presets" role="group" aria-label="Wetterszenario">
+                <button type="button" class="chip weather-active" data-preset="live" aria-pressed="true">Aktuell</button>
+                <button type="button" class="chip" data-preset="mild" aria-pressed="false">Mild 18 °C</button>
+                <button type="button" class="chip" data-preset="summer" aria-pressed="false">Sommer 32 °C</button>
+                <button type="button" class="chip" data-preset="winter" aria-pressed="false">Winter 0 °C</button>
+                <button type="button" class="chip" data-preset="frost" aria-pressed="false">Frost -10 °C</button>
+              </div>
             </div>
-            <button type="button" class="button button-small" id="locate">📍 Mein Standort</button>
+
+            <div class="toggle-row">
+              <label for="rain-toggle">Regen / Gegenwind (+8 % Verbrauch)</label>
+              <label class="switch">
+                <input type="checkbox" id="rain-toggle">
+                <span class="switch-track"></span>
+              </label>
+            </div>
+
+            <div>
+              <div class="section-head section-head-tight">
+                <span class="section-label">Fahrprofil</span>
+              </div>
+              <div class="seg-bar" id="profile-bar" role="group" aria-label="Fahrprofil">
+                <button type="button" class="seg-btn" data-profile="1.0" aria-pressed="false">Stadt</button>
+                <button type="button" class="seg-btn" data-profile="1.1" aria-pressed="false">Landstraße</button>
+                <button type="button" class="seg-btn active" data-profile="1.3" aria-pressed="true">Autobahn 120</button>
+                <button type="button" class="seg-btn" data-profile="1.6" aria-pressed="false">Autobahn 150</button>
+              </div>
+            </div>
+
+            <details class="fine-tune" id="fine-tune">
+              <summary>
+                <span>Feineinstellungen (Ladestand, Reserve, Temperatur)</span>
+                <span class="tabular fine-summary" id="fine-summary">100 % · 10 % Res. · 14 °C</span>
+              </summary>
+              <div class="fine-tune-body">
+                <div class="slider-field">
+                  <label for="soc-slider">
+                    <span>Ladestand bei Abfahrt</span>
+                    <output id="soc-out" class="tabular">100 %</output>
+                  </label>
+                  <input type="range" id="soc-slider" min="10" max="100" step="1" value="100">
+                  <div class="mini-pills">
+                    <button type="button" class="mini-pill" data-soc="50">50 %</button>
+                    <button type="button" class="mini-pill" data-soc="80">80 % (Alltag)</button>
+                    <button type="button" class="mini-pill" data-soc="100">100 % (Reise)</button>
+                  </div>
+                </div>
+
+                <div class="slider-field">
+                  <label for="temp-slider">
+                    <span>Außentemperatur manuell</span>
+                    <output id="temp-out" class="tabular">14 °C</output>
+                  </label>
+                  <input type="range" id="temp-slider" min="-20" max="40" step="1" value="14">
+                </div>
+
+                <div class="toggle-row">
+                  <label for="reserve-toggle">10 % Sicherheitsreserve einplanen</label>
+                  <label class="switch">
+                    <input type="checkbox" id="reserve-toggle" checked>
+                    <span class="switch-track"></span>
+                  </label>
+                </div>
+
+                <div id="custom-car-sliders" class="custom-car-sliders" hidden>
+                  <div class="slider-field">
+                    <label for="custom-bat">
+                      <span>Eigenes Fahrzeug – Akku netto</span>
+                      <output id="custom-bat-out" class="tabular">65,0 kWh</output>
+                    </label>
+                    <input type="range" id="custom-bat" min="18" max="130" step="0.5" value="65">
+                  </div>
+                  <div class="slider-field">
+                    <label for="custom-cons">
+                      <span>Eigenes Fahrzeug – WLTP-Verbrauch</span>
+                      <output id="custom-cons-out" class="tabular">15,5 kWh/100 km</output>
+                    </label>
+                    <input type="range" id="custom-cons" min="10" max="28" step="0.1" value="15.5">
+                  </div>
+                </div>
+              </div>
+            </details>
           </div>
-          <div id="map" class="map" role="region" aria-label="Karte mit Reichweite"></div>
-          <div class="map-legend">
-            <span><i class="swatch swatch-oneway"></i>Einfache Strecke ca. <strong id="map-oneway">–</strong></span>
-            <span><i class="swatch swatch-return"></i>Hin und zurück ca. <strong id="map-return">–</strong></span>
-            <span class="map-status" id="map-status" aria-live="polite"></span>
+
+          <!-- Mount container for Ticket #6: Erreichbare Ziele, Alltags-Check, Schnelllade-Kontext -->
+          <div class="insight-stack" id="insights-stack"></div>
+        </aside>
+
+        <div class="map-stage">
+          <div class="map-overlay-top">
+            <div class="start-control">
+              <div class="start-input-wrap">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                <input
+                  type="text"
+                  class="start-input"
+                  id="city-search"
+                  value="Frankfurt am Main"
+                  placeholder="Startpunkt suchen (Stadt in DACH) …"
+                  autocomplete="off"
+                  aria-label="Startpunkt suchen"
+                >
+              </div>
+              <button type="button" class="btn-ghost" id="btn-locate" title="Aktuellen Standort als Startpunkt verwenden">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/></svg>
+                GPS
+              </button>
+              <div class="autocomplete-list" id="city-results" role="listbox" aria-label="Städtevorschläge"></div>
+            </div>
+
+            <div class="map-style-switch" role="group" aria-label="Kartenstil">
+              <button type="button" class="map-style-btn active" data-style="light" aria-pressed="true">Ruhig</button>
+              <button type="button" class="map-style-btn" data-style="osm" aria-pressed="false">OSM Detail</button>
+            </div>
           </div>
-          <p class="disclaimer">
-            Die Kreise zeigen die Luftlinie. Weil Straßen im Schnitt rund 25 % länger sind als die direkte Verbindung, ist der Radius entsprechend kleiner als die berechnete Fahrstrecke.
-            Kartendaten © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>-Mitwirkende.
+
+          <div id="map" role="region" aria-label="Interaktive Reichweiten-Karte"></div>
+
+          <div class="map-overlay-bottom">
+            <div class="map-legend-card">
+              <div class="ring-toggle" id="ring-toggle" role="group" aria-label="Reichweitenringe">
+                <button type="button" class="ring-btn active" data-ring="both" aria-pressed="true">Beide Ringe</button>
+                <button type="button" class="ring-btn" data-ring="oneway" aria-pressed="false">Einfach</button>
+                <button type="button" class="ring-btn" data-ring="return" aria-pressed="false">Hin &amp; Zurück</button>
+              </div>
+              <div class="legend-rows" id="map-legend-rows"></div>
+              <div class="legend-footnote">
+                <span>Durchgezogen = Einfach · Gestrichelt = Hin &amp; Zurück</span>
+                <span>Umwegfaktor 1,25</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mount container for Ticket #6: Fakten, Tipps & FAQ -->
+      <section id="wissen" class="editorial" aria-label="Fakten, Tipps und häufige Fragen"></section>
+    </section>
+
+    <!-- ==================== VIEW 2: VEHICLE CATALOG (Mount container for Ticket #7) ==================== -->
+    <section id="view-catalog" class="view" aria-label="Fahrzeugkatalog">
+      <div class="catalog-shell">
+        <div class="catalog-placeholder">
+          <h1>Fahrzeugkatalog Deutschland</h1>
+          <p>
+            Aktuell sind <strong id="catalog-placeholder-count" class="tabular">alle</strong> Fahrzeugvarianten geladen und über die Schnellsuche auf der Reichweiten-Karte direkt auswählbar.
           </p>
+          <button type="button" class="btn-primary" id="btn-back-to-map">Zurück zur Reichweiten-Karte</button>
         </div>
-      </div>
-    </section>
-
-    <section id="tipps" class="section section-alt">
-      <div class="container">
-        <h2>Tipps für mehr Reichweite</h2>
-        <div class="cards">
-          <article class="card">
-            <span class="card-icon" aria-hidden="true">🌡️</span>
-            <h3>Vorkonditionieren</h3>
-            <p>Heize Innenraum und Akku vor, solange das Auto noch am Ladekabel hängt. So kommt die Energie aus dem Netz statt aus dem Akku.</p>
-          </article>
-          <article class="card">
-            <span class="card-icon" aria-hidden="true">🛣️</span>
-            <h3>Tempo rausnehmen</h3>
-            <p>Der Luftwiderstand steigt mit dem Quadrat der Geschwindigkeit. 120 statt 150 km/h spart oft spürbar Energie – und kostet kaum Zeit.</p>
-          </article>
-          <article class="card">
-            <span class="card-icon" aria-hidden="true">🔁</span>
-            <h3>Rekuperation nutzen</h3>
-            <p>Vorausschauend fahren und das Auto beim Verzögern Energie zurückgewinnen lassen, statt mechanisch zu bremsen.</p>
-          </article>
-          <article class="card">
-            <span class="card-icon" aria-hidden="true">🛞</span>
-            <h3>Reifendruck prüfen</h3>
-            <p>Zu wenig Luft erhöht den Rollwiderstand. Ein kurzer Check an der Tankstelle lohnt sich regelmäßig.</p>
-          </article>
-          <article class="card">
-            <span class="card-icon" aria-hidden="true">🗺️</span>
-            <h3>Ladestopps planen</h3>
-            <p>Nutze die Routenplanung im Auto oder eine Lade-App. Wer den nächsten Stopp kennt, fährt deutlich entspannter.</p>
-          </article>
-          <article class="card">
-            <span class="card-icon" aria-hidden="true">🔋</span>
-            <h3>Schnell laden im Sweet Spot</h3>
-            <p>Zwischen etwa 10 und 80 % lädt ein Akku am schnellsten. Lieber zweimal kurz als einmal bis 100 % laden.</p>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <section id="fakten" class="section">
-      <div class="container">
-        <h2>Fakten statt Bauchgefühl</h2>
-        <div class="facts">
-          <div class="fact">
-            <p class="fact-value">&lt; 50 km</p>
-            <p class="fact-text">So lang sind die allermeisten Alltagsfahrten – weit unter der Reichweite heutiger E-Autos.</p>
-          </div>
-          <div class="fact">
-            <p class="fact-value">10–80 %</p>
-            <p class="fact-text">In diesem Bereich laden viele aktuelle Modelle am Schnelllader in rund 20 bis 40 Minuten.</p>
-          </div>
-          <div class="fact">
-            <p class="fact-value">20–30 %</p>
-            <p class="fact-text">So viel Reichweite kann bei Frost verloren gehen – vor allem auf kurzen Strecken mit viel Heizen.</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section id="faq" class="section section-alt">
-      <div class="container narrow">
-        <h2>Häufige Fragen</h2>
-        <details>
-          <summary>Warum weicht die reale Reichweite von der WLTP-Angabe ab?</summary>
-          <p>Der WLTP-Zyklus ist ein standardisierter Labortest mit moderaten Geschwindigkeiten und milden Temperaturen. Autobahnfahrten, Kälte und Klimatisierung erhöhen den Verbrauch im Alltag.</p>
-        </details>
-        <details>
-          <summary>Was passiert, wenn der Akku wirklich leer wird?</summary>
-          <p>Lange vorher warnt das Auto und reduziert die Leistung. Die meisten Hersteller planen zudem eine kleine Reserve unterhalb von 0 % ein. Trotzdem gilt: rechtzeitig laden ist die bessere Idee.</p>
-        </details>
-        <details>
-          <summary>Schadet häufiges Schnellladen dem Akku?</summary>
-          <p>Moderne Akkus sind dafür ausgelegt. Wer im Alltag überwiegend langsam lädt und den Ladestand meist zwischen 20 und 80 % hält, schont die Batterie zusätzlich.</p>
-        </details>
-        <details>
-          <summary>Wie genau ist der Rechner auf dieser Seite?</summary>
-          <p>Er liefert eine Orientierung. Für konkrete Fahrten ist der Routenplaner deines Fahrzeugs genauer, weil er Höhenprofil, Wetter und deinen Fahrstil kennt.</p>
-        </details>
       </div>
     </section>
   </main>
 
   <footer class="site-footer">
-    <div class="container">
-      <p>© <span id="year"></span> Reichweitenangst · Mit Gelassenheit elektrisch unterwegs</p>
-      <p>Fahrzeugdaten: <a href="https://github.com/open-ev-data/open-ev-data-dataset" target="_blank" rel="noopener">OpenEV Data</a>, <a href="data/LICENSE-open-ev-data.txt">CDLA-Permissive-2.0</a></p>
-      <p><a href="impressum.html">Impressum</a> · <a href="datenschutz.html">Datenschutz</a></p>
+    <div class="footer-inner">
+      <div>
+        <span>© <span id="year"></span> Reichweitenangst · Mit Gelassenheit elektrisch unterwegs</span>
+      </div>
+      <div class="footer-links">
+        <span>Fahrzeugdaten: <a href="https://github.com/open-ev-data/open-ev-data-dataset" target="_blank" rel="noopener">OpenEV Data</a> (<a href="data/LICENSE-open-ev-data.txt">CDLA-Permissive-2.0</a>)</span>
+        <span>·</span>
+        <span>Karte: Carto / <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a></span>
+        <span>·</span>
+        <span>Wetter: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a></span>
+        <span>·</span>
+        <a href="impressum.html">Impressum</a>
+        <span>·</span>
+        <a href="datenschutz.html">Datenschutz</a>
+      </div>
     </div>
   </footer>
 
+  <!-- Mount containers for Ticket #8: Persistent Vergleichs-Dock & Vergleichs-Modal -->
+  <div class="compare-dock" id="compare-dock" role="region" aria-label="Vergleichs-Dock"></div>
+  <div class="modal-backdrop" id="compare-modal" role="dialog" aria-modal="true" aria-labelledby="cmp-modal-title"></div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
   <script src="vendor/leaflet/leaflet.js"></script>
-  <script src="script.js"></script>
-  <script src="map.js"></script>
+  <script type="module" src="js/app.js"></script>
 </body>
 </html>
