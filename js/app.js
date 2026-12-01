@@ -13,6 +13,7 @@ import {
 } from "./domain.js";
 import { createRangeMap } from "./map.js";
 import { initInsights } from "./insights.js";
+import { initCatalog } from "./catalog.js";
 
 const fmt0 = new Intl.NumberFormat("de-DE", { maximumFractionDigits: 0 });
 const fmt1 = new Intl.NumberFormat("de-DE", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
@@ -659,6 +660,7 @@ async function boot() {
 
   wireEvents();
   initInsights({ onRender, getAppContext });
+  initCatalog({ getAppContext, onRender, onViewChange });
   await loadCatalog();
   renderAll(true);
   fetchLiveWeather(state.start.lat, state.start.lng, state.start.name);
