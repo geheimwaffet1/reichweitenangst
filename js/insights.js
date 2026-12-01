@@ -52,7 +52,7 @@ function buildInsightsShell(commuteKm) {
           ${commuteButtons}
         </div>
       </div>
-      <p class="commute-result" id="commute-text"></p>
+      <p class="commute-result" id="commute-text" aria-live="polite"></p>
       <div class="day-dots" id="day-dots" aria-hidden="true"></div>
     </div>
 
@@ -203,7 +203,7 @@ export function initInsights({ onRender, getAppContext }) {
         citiesEl.innerHTML = reachable.highlighted
           .map(
             (city) => `
-            <button type="button" class="city-chip${city.returnOk ? " return-ok" : ""}" data-city-lat="${city.lat}" data-city-lng="${city.lng}" data-city-name="${esc(city.name)}">
+            <button type="button" class="city-chip${city.returnOk ? " return-ok" : ""}" data-city-lat="${city.lat}" data-city-lng="${city.lng}" data-city-name="${esc(city.name)}" aria-label="${esc(city.name)}, ca. ${fmt0.format(city.roadKm)} km${city.returnOk ? ", hin und zurück erreichbar" : ""} – auf der Karte zentrieren">
               <strong>${esc(city.name)}</strong>
               <span class="tabular">~${fmt0.format(city.roadKm)} km${city.returnOk ? " · H&amp;Z" : ""}</span>
             </button>`

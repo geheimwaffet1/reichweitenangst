@@ -131,13 +131,13 @@ export function initCompare({ getAppContext, onRender }) {
 
       return `
         <div class="dock-slot${isFocused ? " focused" : ""}" data-dock-focus="${esc(v.id)}">
-          <div class="dock-info">
-            <i class="legend-dot" style="background:${slotColor}"></i>
-            <div class="dock-text">
-              <div class="dock-name">${esc(v.make)} ${esc(v.model)}</div>
-              <div class="dock-km tabular">${fmt0.format(metrics.range)} km real${esc(dcPart)}</div>
-            </div>
-          </div>
+          <button type="button" class="dock-info-btn" data-dock-focus="${esc(v.id)}" aria-pressed="${isFocused}">
+            <i class="legend-dot" style="background:${slotColor}" aria-hidden="true"></i>
+            <span class="dock-text">
+              <span class="dock-name">${esc(v.make)} ${esc(v.model)}</span>
+              <span class="dock-km tabular">${fmt0.format(metrics.range)} km real${esc(dcPart)}</span>
+            </span>
+          </button>
           ${
             canRemove
               ? `<button type="button" class="dock-remove" data-remove-id="${esc(v.id)}" aria-label="${esc(v.make)} ${esc(v.model)} aus Vergleich entfernen" title="Aus Vergleich entfernen">×</button>`
@@ -174,7 +174,7 @@ export function initCompare({ getAppContext, onRender }) {
         ({ vehicle: v, color }) => `
         <th scope="col">
           <div class="cmp-car-head">
-            <i class="legend-dot" style="background:${color}"></i>
+            <i class="legend-dot" style="background:${color}" aria-hidden="true"></i>
             <span>${esc(v.make)} ${esc(v.model)}</span>
           </div>
           ${v.years ? `<div class="cmp-car-years">${esc(v.years)}</div>` : ""}
@@ -197,7 +197,7 @@ export function initCompare({ getAppContext, onRender }) {
       .join("");
 
     modalBodyEl.innerHTML = `
-      <div class="cmp-table-wrap">
+      <div class="cmp-table-wrap" tabindex="0" role="region" aria-label="Kennzahlen-Vergleichstabelle">
         <table class="cmp-table">
           <thead>
             <tr>
@@ -213,18 +213,27 @@ export function initCompare({ getAppContext, onRender }) {
     `;
   }
 
+  function getModalFocusableElements() {
+    if (!modalEl) return [];
+    return [...modalEl.querySelectorAll('button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])')];
+  }
+
   function openCompareModal() {
     if (!modalEl) return;
     const ctx = getAppContext();
     renderModalContent(ctx);
     lastFocusedBeforeModal = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     modalEl.classList.add("open");
+    modalEl.setAttribute("aria-hidden", "false");
+    document.body.classList.add("modal-open");
     closeModalBtn?.focus();
   }
 
   function closeCompareModal() {
     if (!modalEl || !modalEl.classList.contains("open")) return;
     modalEl.classList.remove("open");
+    modalEl.setAttribute("aria-hidden", "true");
+    document.body.classList.remove("modal-open");
     if (lastFocusedBeforeModal && document.contains(lastFocusedBeforeModal)) {
       lastFocusedBeforeModal.focus();
     }
@@ -277,14 +286,32 @@ export function initCompare({ getAppContext, onRender }) {
 
   dockOpenCompareBtn?.addEventListener("click", openCompareModal);
 
-  // Modal close handlers (button, backdrop click, Escape key)
+  // Modal close handlers (button, backdrop click, Escape key) & Tab focus trap
   closeModalBtn?.addEventListener("click", closeCompareModal);
   modalEl?.addEventListener("click", (e) => {
     if (e.target === modalEl) closeCompareModal();
   });
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && modalEl?.classList.contains("open")) {
+    if (!modalEl?.classList.contains("open")) return;
+    if (e.key === "Escape") {
+      e.preventDefault();
       closeCompareModal();
+      return;
+    }
+    if (e.key === "Tab") {
+      const focusables = getModalFocusableElements();
+      if (focusables.length === 0) return;
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      if (e.shiftKey) {
+        if (document.activeElement === first || !modalEl.contains(document.activeElement)) {
+          e.preventDefault();
+          last.focus();
+        }
+      } else if (document.activeElement === last || !modalEl.contains(document.activeElement)) {
+        e.preventDefault();
+        first.focus();
+      }
     }
   });
 
