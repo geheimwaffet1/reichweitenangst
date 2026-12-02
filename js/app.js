@@ -46,7 +46,6 @@ const state = {
   soc: 100,
   reserve: true,
   ringMode: "both",
-  mapStyle: "light",
 };
 
 const renderListeners = new Set();
@@ -688,7 +687,7 @@ function wireEvents() {
     renderAll(false);
   });
 
-  // Ring toggle & Map style switch
+  // Ring toggle
   document.getElementById("ring-toggle")?.addEventListener("click", (e) => {
     const btn = e.target.closest("[data-ring]");
     if (!btn) return;
@@ -699,18 +698,6 @@ function wireEvents() {
       b.setAttribute("aria-pressed", String(active));
     });
     renderMap(false);
-  });
-
-  document.querySelector(".map-style-switch")?.addEventListener("click", (e) => {
-    const btn = e.target.closest("[data-style]");
-    if (!btn) return;
-    state.mapStyle = btn.dataset.style;
-    document.querySelectorAll(".map-style-btn").forEach((b) => {
-      const active = b === btn;
-      b.classList.toggle("active", active);
-      b.setAttribute("aria-pressed", String(active));
-    });
-    mapApi?.setTileStyle(state.mapStyle);
   });
 }
 
@@ -739,7 +726,6 @@ async function boot() {
 
   mapApi = createRangeMap("map", {
     start: state.start,
-    mapStyle: state.mapStyle,
     onMapClick: ({ lat, lng }) => {
       const nearest = findNearestCity(lat, lng, DACH_CITIES);
       setStartPoint({ name: nearest.label, lat, lng }, false);

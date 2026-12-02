@@ -18,7 +18,7 @@ Kein Backend, kein Build-Schritt und keine externen Paketabhängigkeiten: Die An
 | `js/app.js` | Einstiegspunkt, Zustand, Steuerung der Reichweiten-Karte, Ortssuche und Open-Meteo-Abruf |
 | `js/domain.js` | Reines Domänenmodul (Reichweitenberechnung, Faktoren, Suche, **Eigenes Fahrzeug**) |
 | `js/cities.js` | Kuratierte statische DACH-Städteliste (68 Städte, Standard-**Startpunkt** Frankfurt am Main) ohne Geocoding-API |
-| `js/map.js` | Leaflet-Adapter (CARTO Positron & OpenStreetMap Detail, Mehr-Fahrzeug-Ringe mit **Umwegfaktor** `1,25`, Stadt-Marker) |
+| `js/map.js` | Leaflet-Adapter (OpenStreetMap-Kacheln, Mehr-Fahrzeug-Ringe mit **Umwegfaktor** `1,25`, Stadt-Marker) |
 | `js/insights-domain.js`, `js/insights.js` | **Erreichbare Ziele**, **Alltags-Check**, **Schnelllade-Kontext** sowie Fakten, Tipps & FAQ |
 | `js/catalog-domain.js`, `js/catalog.js` | **Fahrzeugkatalog** im EV-Database-Stil (Schnellfilter, Facetten, Sortierung, Paginierung) |
 | `js/compare-domain.js`, `js/compare.js` | 3-Fahrzeug-**Vergleichsliste**, Vergleichs-Dock und Kennzahlen-Vergleichsmodal |
@@ -57,8 +57,7 @@ ruby test/build_data_test.rb
 
 ## Externe Dienste
 
-- **CARTO Positron** (`basemaps.cartocdn.com`) – ruhiger Standard-Kartenstil auf Basis von OpenStreetMap-Daten.
-- **OpenStreetMap** (`tile.openstreetmap.org`) – optionaler Detail-Kartenstil („OSM Detail“). Für stark besuchte Seiten empfiehlt sich ein eigener Kachel-Anbieter.
+- **OpenStreetMap** (`tile.openstreetmap.org`) – Kartenkacheln für die Reichweiten-Karte. Für stark besuchte Seiten empfiehlt sich ein eigener Kachel-Anbieter.
 - **Open-Meteo** (`api.open-meteo.com`) – aktuelle Außentemperatur für den aktiven **Startpunkt** (Koordinaten auf eine Nachkommastelle gerundet). Die kostenlose Schnittstelle ist nur für nicht-kommerzielle Nutzung gedacht.
 
 Leaflet (`vendor/leaflet/`), der **Fahrzeugkatalog** (`data/ev-models.json`) und die statische DACH-Städteliste (`js/cities.js`) werden vollständig lokal ausgeliefert.

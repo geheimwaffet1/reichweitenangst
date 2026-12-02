@@ -1,21 +1,14 @@
 import { DETOUR_FACTOR } from "./domain.js";
 
-const TILE_CONFIG = {
-  light: {
-    url: "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png",
-    attribution:
-      '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OSM</a> &copy; <a href="https://carto.com/" target="_blank" rel="noopener">CARTO</a>',
-  },
-  osm: {
-    url: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-    attribution:
-      '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>',
-  },
+const OSM_TILE_CONFIG = {
+  url: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+  attribution:
+    '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>',
 };
 
 export function createRangeMap(
   containerId,
-  { start = { lat: 50.1109, lng: 8.6821 }, mapStyle = "light", onMapClick = null } = {}
+  { start = { lat: 50.1109, lng: 8.6821 }, onMapClick = null } = {}
 ) {
   const container = document.getElementById(containerId);
   const L = typeof window !== "undefined" ? window.L : null;
@@ -27,7 +20,6 @@ export function createRangeMap(
     }
     return {
       isAvailable: false,
-      setTileStyle() {},
       setStartPoint() {},
       renderRanges() {},
       renderCityMarkers() {},
@@ -43,19 +35,10 @@ export function createRangeMap(
 
   L.control.zoom({ position: "bottomright" }).addTo(map);
 
-  let tileLayer = null;
-
-  function setTileStyle(style) {
-    const cfg = TILE_CONFIG[style] || TILE_CONFIG.light;
-    if (tileLayer) map.removeLayer(tileLayer);
-    tileLayer = L.tileLayer(cfg.url, {
-      maxZoom: 19,
-      attribution: cfg.attribution,
-    }).addTo(map);
-    tileLayer.bringToBack();
-  }
-
-  setTileStyle(mapStyle);
+  L.tileLayer(OSM_TILE_CONFIG.url, {
+    maxZoom: 19,
+    attribution: OSM_TILE_CONFIG.attribution,
+  }).addTo(map);
 
   const circlesLayer = L.layerGroup().addTo(map);
   const citiesLayer = L.layerGroup().addTo(map);
@@ -166,7 +149,6 @@ export function createRangeMap(
 
   return {
     isAvailable: true,
-    setTileStyle,
     setStartPoint,
     renderRanges,
     renderCityMarkers,
