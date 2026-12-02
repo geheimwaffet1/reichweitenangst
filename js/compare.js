@@ -34,6 +34,8 @@ function buildModalMarkup() {
   `;
 }
 
+const SHOW_COMPARE_DOCK = false;
+
 export function initCompare({ getAppContext, onRender }) {
   const dockEl = document.getElementById("compare-dock");
   const modalEl = document.getElementById("compare-modal");
@@ -56,8 +58,15 @@ export function initCompare({ getAppContext, onRender }) {
   });
 
   if (dockEl) {
-    dockEl.innerHTML = buildDockMarkup();
-    document.body.classList.add("has-compare-dock");
+    if (SHOW_COMPARE_DOCK) {
+      dockEl.hidden = false;
+      dockEl.innerHTML = buildDockMarkup();
+      document.body.classList.add("has-compare-dock");
+    } else {
+      dockEl.hidden = true;
+      dockEl.innerHTML = "";
+      document.body.classList.remove("has-compare-dock");
+    }
   }
 
   if (modalEl) {
