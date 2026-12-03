@@ -137,6 +137,7 @@ export function createRangeMap(
 
   function renderCityMarkers(cities = []) {
     citiesLayer.clearLayers();
+    if (!Array.isArray(cities) || cities.length === 0) return;
     for (const city of cities) {
       const km = city.roadKm ?? 0;
       const icon = L.divIcon({

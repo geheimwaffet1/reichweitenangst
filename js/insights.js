@@ -149,10 +149,45 @@ export function initInsights({ onRender, getAppContext }) {
     stackEl.innerHTML = buildInsightsShell(commuteKm);
   }
 
+  function ensureEmptyStateEl() {
+    if (!stackEl) return null;
+    let emptyEl = stackEl.querySelector("#insights-empty");
+    if (!emptyEl) {
+      emptyEl = document.createElement("div");
+      emptyEl.id = "insights-empty";
+      emptyEl.className = "empty-insights";
+      emptyEl.hidden = true;
+      emptyEl.innerHTML = `
+        <p>Wähle zuerst eine Fahrzeugvariante, um Erreichbare Ziele, Alltags-Check und Schnelllade-Kontext zu berechnen.</p>
+        <button type="button" class="btn-empty-pick" data-focus-search="1">Fahrzeugvariante auswählen</button>
+      `;
+      stackEl.appendChild(emptyEl);
+    }
+    return emptyEl;
+  }
+
   function render(ctx) {
     if (!ctx) return;
     const focused = ctx.getFocusedVehicle();
-    if (!focused) return;
+    if (!focused) {
+      ctx.mapApi?.renderCityMarkers([]);
+      if (stackEl) {
+        stackEl.querySelectorAll(".insight-card").forEach((card) => {
+          card.hidden = true;
+        });
+        const emptyEl = ensureEmptyStateEl();
+        if (emptyEl) emptyEl.hidden = false;
+      }
+      return;
+    }
+
+    if (stackEl) {
+      stackEl.querySelectorAll(".insight-card").forEach((card) => {
+        card.hidden = false;
+      });
+      const emptyEl = stackEl.querySelector("#insights-empty");
+      if (emptyEl) emptyEl.hidden = true;
+    }
 
     const conditions = ctx.getConditions();
     const metrics = calculateMetrics(focused, conditions);
@@ -254,6 +289,12 @@ export function initInsights({ onRender, getAppContext }) {
 
   // Event delegation on mounted insight controls
   stackEl?.addEventListener("click", (e) => {
+    if (e.target.closest("[data-focus-search]")) {
+      const ctx = getAppContext();
+      ctx.focusVehicleSearch?.();
+      return;
+    }
+
     const cityBtn = e.target.closest("[data-city-lat]");
     if (cityBtn) {
       const ctx = getAppContext();

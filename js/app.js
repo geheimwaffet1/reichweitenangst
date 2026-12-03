@@ -29,6 +29,7 @@ let customVehicle = createCustomVehicle();
 let mapApi = null;
 let weatherReqId = 0;
 let toastTimer = null;
+let suppressSearchDropdownOnFocus = false;
 
 const weatherScenarios = Object.fromEntries(
   Object.entries(WEATHER_SCENARIOS).map(([key, val]) => [key, { ...val }])
@@ -93,7 +94,7 @@ export function getActiveEntries() {
 }
 
 export function getFocusedVehicle() {
-  return getVehicleById(state.focusedId) || getVehicleById(state.selectedIds[0]) || customVehicle;
+  return getVehicleById(state.focusedId) || getVehicleById(state.selectedIds[0]) || null;
 }
 
 export function getAppContext() {
@@ -118,6 +119,7 @@ export function getAppContext() {
     addToCompare,
     removeFromCompare,
     focusVehicle,
+    focusVehicleSearch,
     activateCustomVehicle,
     applyWeatherScenario,
     switchView,
@@ -174,16 +176,26 @@ export function addToCompare(id, { replaceFirstIfFull = false, fitMap = true } =
   return res;
 }
 
+export function focusVehicleSearch({ openDropdown = false } = {}) {
+  if (state.view !== "map") switchView("map", false);
+  const planTab = document.querySelector('#sidebar-tabs [data-panel="plan"]');
+  if (planTab) planTab.click();
+  const qInput = document.getElementById("quick-search");
+  if (!qInput) return;
+  if (!openDropdown) suppressSearchDropdownOnFocus = true;
+  qInput.focus();
+  qInput.scrollIntoView?.({ block: "nearest", behavior: "smooth" });
+}
+
 export function removeFromCompare(id) {
   const res = removeVehicleFromCompare(state, id);
-  if (res.status === "min-one") {
-    showToast("Mindestens eine Fahrzeugvariante bleibt aktiv.");
-    return res;
-  }
   if (res.status === "removed") {
     state.selectedIds = res.selectedIds;
     state.focusedId = res.focusedId;
     renderAll(false);
+    if (state.selectedIds.length === 0 && state.view === "map") {
+      focusVehicleSearch({ openDropdown: false });
+    }
   }
   return res;
 }
@@ -337,22 +349,85 @@ function renderControlReadouts() {
   });
 }
 
+function getQuickStartVehicles() {
+  const specs = [
+    {
+      tag: "Kompakt",
+      match: (v) => v.make === "Volkswagen" && /id\.3/i.test(v.model),
+    },
+    {
+      tag: "SUV",
+      match: (v) => v.make === "Tesla" && /model y/i.test(v.model),
+    },
+    {
+      tag: "Stadt",
+      match: (v) => v.make === "Fiat" && /500/i.test(v.model),
+    },
+  ];
+  const picked = [];
+  const seen = new Set();
+
+  for (const spec of specs) {
+    const found = vehicles.find((v) => !seen.has(v.id) && spec.match(v));
+    if (found) {
+      seen.add(found.id);
+      picked.push({ vehicle: found, tag: spec.tag });
+    }
+  }
+
+  for (const v of vehicles) {
+    if (picked.length >= 3) break;
+    if (seen.has(v.id)) continue;
+    seen.add(v.id);
+    picked.push({ vehicle: v, tag: v.bodyStyle || "Beispiel" });
+  }
+
+  return picked;
+}
+
 function renderActiveVehicles() {
   const wrap = document.getElementById("active-vehicles");
   if (!wrap) return;
   const active = getActiveEntries();
+
+  if (active.length === 0) {
+    const starters = getQuickStartVehicles();
+    const rowsHtml =
+      starters.length > 0
+        ? starters
+            .map(
+              ({ vehicle: sv, tag }) => `
+            <button type="button" class="quick-pick-row" data-quick-add="${esc(sv.id)}">
+              <strong>+ ${esc(sv.make)} ${esc(sv.model)}</strong>
+              <span>${esc(tag)}</span>
+            </button>`
+            )
+            .join("")
+        : `
+            <button type="button" class="quick-pick-row" data-quick-add="custom">
+              <strong>+ Eigenes Fahrzeug</strong>
+              <span>Individuell</span>
+            </button>`;
+
+    wrap.innerHTML = `
+      <div class="empty-vehicles">
+        <p>Keine Fahrzeugvariante aktiv. Nutze die Suche oder starte mit einem Beispiel:</p>
+        <div class="quick-pick-list">
+          ${rowsHtml}
+        </div>
+      </div>
+    `;
+    return;
+  }
 
   wrap.innerHTML = active
     .map(({ vehicle: v, color, metrics }) => {
       const isFocused = v.id === state.focusedId;
       const dcText = v.dcMaxKw ? `${v.dcMaxKw} kW DC` : "DC k. A.";
       const metaParts = [v.years, `${fmt1.format(v.batteryNetKwh)} kWh netto`, v.bodyStyle].filter(Boolean);
-      const removeButton =
-        active.length > 1
-          ? `<button type="button" class="icon-btn" data-remove-id="${esc(v.id)}" aria-label="${esc(v.make)} ${esc(v.model)} entfernen" title="Aus Vergleich entfernen">
+      const removeButton = `<button type="button" class="icon-btn" data-remove-id="${esc(v.id)}" aria-label="${esc(v.make)} ${esc(v.model)} entfernen" title="Aus Vergleich entfernen">
                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-             </button>`
-          : "";
+             </button>`;
 
       return `
         <div class="v-card ${isFocused ? "focused" : ""}" style="--slot-color:${color}" data-focus-id="${esc(v.id)}">
@@ -475,7 +550,13 @@ function wireEvents() {
     setDropdownOpen(qInput, qList, true);
   }
 
-  qInput?.addEventListener("focus", renderQuickSearchResults);
+  qInput?.addEventListener("focus", () => {
+    if (suppressSearchDropdownOnFocus) {
+      suppressSearchDropdownOnFocus = false;
+      return;
+    }
+    renderQuickSearchResults();
+  });
   qInput?.addEventListener("input", renderQuickSearchResults);
   qInput?.addEventListener("keydown", (e) => {
     if (e.key === "Escape") {
@@ -509,8 +590,18 @@ function wireEvents() {
     qInput?.focus();
   });
 
-  // Active vehicle card click (focus / remove in multi-vehicle Vergleichsliste)
+  // Active vehicle card click (quick-start / focus / remove in Vergleichsliste)
   document.getElementById("active-vehicles")?.addEventListener("click", (e) => {
+    const quickAdd = e.target.closest("[data-quick-add]");
+    if (quickAdd) {
+      const id = quickAdd.dataset.quickAdd;
+      if (id === "custom") {
+        activateCustomVehicle();
+      } else {
+        addToCompare(id, { replaceFirstIfFull: false, fitMap: true });
+      }
+      return;
+    }
     const rem = e.target.closest("[data-remove-id]");
     if (rem) {
       e.stopPropagation();
