@@ -1,0 +1,33 @@
+# Reichweitenangst
+
+> Kostenlose, deutschsprachige Webanwendung zur realistischen Einschätzung, Visualisierung und zum Vergleich der Realen Reichweite von Elektroautos im DACH-Raum – ohne Cookies, ohne Tracking und komplett clientseitig im Browser.
+
+## Kanonische URLs
+
+- [Reichweitenangst – Interaktive Reichweiten-Karte](https://reichweitenangst.app/): Hauptanwendung mit Reichweiten-Karte, Fahrzeugkatalog sowie Fakten, Tipps, Häufigen Fragen und Methodik.
+- [Sitemap](https://reichweitenangst.app/sitemap.xml): XML-Sitemap der indexierbaren Hauptseite.
+
+## Funktionsumfang
+
+- **Reichweiten-Karte**: Interaktive Karte ab einem frei wählbaren Startpunkt im DACH-Raum (Ortssuche, Kartenklick oder Browser-GPS) mit visuellen Reichweitenringen.
+- **Fahrzeugkatalog**: Durchsuch- und filterbarer Katalog mit 347 Fahrzeugvarianten für den deutschen Markt (Stand: 30.12.2025) inklusive nutzbarer Akkukapazität, WLTP-Verbrauch und DC-Ladeleistung.
+- **Vergleichsliste**: Gleichzeitiger Vergleich von bis zu drei Fahrzeugvarianten unter identischen Bedingungen auf der Karte und nebeneinander.
+- **Eigenes Fahrzeug**: Manuelle Konfiguration von nutzbarer Akkukapazität und WLTP-Verbrauch für Fahrzeuge außerhalb des Fahrzeugkatalogs oder Was-wäre-wenn-Tests.
+- **Wetterszenario**: Voreinstellungen für aktuelles Wetter am Startpunkt, 18 °C, 32 °C (Sommer), 0 °C (Winter) und -10 °C (Frost) sowie optional Regen und Gegenwind (+8 % Verbrauch).
+- **Fahrprofil**: Skalierung des Verbrauchs nach Stadt (1,0×), Landstraße (1,1×), Autobahn 120 km/h (1,3×) und Autobahn 150 km/h (1,6×).
+- **Erreichbare Ziele**: Konkrete Städte ab dem Startpunkt, die innerhalb der Realen Reichweite (einfach oder hin und zurück) ohne Ladestopp liegen.
+- **Alltags-Check**: Umrechnung der Realen Reichweite in Pendeltage pro Akkuladung.
+- **Schnelllade-Kontext**: Orientierungswert aus DC-Ladeleistung und typischer Nachladedauer (10–80 %) einer Fahrzeugvariante für Langstreckenpausen.
+
+## Berechnungsmethodik
+
+- **Reale Reichweite**: Nutzbarer Energieinhalt des Akkus (abzüglich Sicherheitsreserve, standardmäßig 10 %) geteilt durch den korrigierten Realverbrauch aus WLTP-Basisverbrauch, Fahrprofil und Wetterszenario.
+- **Temperatur- und Witterungseinfluss**: Temperaturen unter 20 °C erhöhen den Verbrauch um 1,2 % pro Grad, über 25 °C um 0,8 % pro Grad; Regen und Gegenwind addieren +8 %.
+- **Umwegfaktor 1,25**: Für die Kartenradien wird die Reale Reichweite durch den Umwegfaktor 1,25 geteilt, da reale Straßenstrecken im Schnitt rund 25 % länger sind als die direkte Luftlinie.
+
+## Datenquellen & Datenschutz
+
+- **Fahrzeugdaten**: Statische Datenpipeline auf Basis von OpenEV Data (CDLA-Permissive-2.0) sowie kuratierten Herstellerangaben (`data/ev-models.json`).
+- **Wetterdaten**: Live-Außentemperatur am Startpunkt über Open-Meteo (Koordinaten auf etwa 10 km gerundet).
+- **Kartendaten**: Kartenkacheln von OpenStreetMap, gerendert mit lokal ausgeliefertem Leaflet ohne externe CDNs.
+- **Datenschutz**: Keine Cookies, kein Tracking, keine Speicherung von Nutzereingaben; alle Berechnungen laufen lokal im Browser.

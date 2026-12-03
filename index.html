@@ -5,8 +5,88 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Reichweitenangst – Interaktive E-Auto Reichweiten-Karte</title>
   <meta name="description" content="Wie weit kommt dein E-Auto wirklich? Interaktive Reichweiten-Karte mit realen Wetterszenarien, Fahrprofilen und Fahrzeugkatalog für Deutschland.">
+  <link rel="canonical" href="https://reichweitenangst.app/">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
   <link rel="stylesheet" href="style.css">
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "WebApplication",
+          "@id": "https://reichweitenangst.app/#app",
+          "name": "Reichweitenangst",
+          "url": "https://reichweitenangst.app/",
+          "description": "Kostenlose, deutschsprachige Webanwendung zur realistischen Einschätzung, Visualisierung und zum Vergleich der Realen Reichweite von Elektroautos im DACH-Raum mit Fahrzeugkatalog, Wetterszenario und Fahrprofil.",
+          "inLanguage": "de",
+          "applicationCategory": "UtilitiesApplication",
+          "operatingSystem": "All",
+          "isAccessibleForFree": true,
+          "offers": {
+            "@type": "Offer",
+            "price": "0",
+            "priceCurrency": "EUR"
+          },
+          "areaServed": [
+            { "@type": "Country", "name": "Deutschland" },
+            { "@type": "Country", "name": "Österreich" },
+            { "@type": "Country", "name": "Schweiz" }
+          ],
+          "featureList": [
+            "Interaktive Reichweiten-Karte mit Startpunkt und Umwegfaktor 1,25",
+            "Fahrzeugkatalog mit 347 Fahrzeugvarianten für den deutschen Markt",
+            "Vergleichsliste für bis zu drei Fahrzeugvarianten",
+            "Eigenes Fahrzeug mit manueller Akkukapazität und WLTP-Verbrauch",
+            "Wetterszenario (Aktuell, 18 °C, 32 °C, 0 °C, -10 °C sowie Regen und Gegenwind)",
+            "Fahrprofil (Stadt, Landstraße, Autobahn 120 km/h, Autobahn 150 km/h)",
+            "Erreichbare Ziele ab dem Startpunkt (einfach sowie hin und zurück)",
+            "Alltags-Check in Pendeltagen pro Akkuladung",
+            "Schnelllade-Kontext (DC-Ladeleistung und Nachladedauer 10–80 %)"
+          ]
+        },
+        {
+          "@type": "FAQPage",
+          "@id": "https://reichweitenangst.app/#faq",
+          "url": "https://reichweitenangst.app/",
+          "inLanguage": "de",
+          "mainEntity": [
+            {
+              "@type": "Question",
+              "name": "Warum weicht die Reale Reichweite vom WLTP-Wert ab?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "WLTP ist ein genormter Labortest bei milden Temperaturen und moderatem Tempo. Hohes Autobahntempo, Kälte und Regen erhöhen den Verbrauch im Alltag. Genau das bilden die Wetterszenarien transparent ab."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Warum zeigt die Karte Kreise mit Umwegfaktor 1,25?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Straßen verlaufen nicht schnurgerade. Im Schnitt sind reale Strecken rund 25 % länger als die Luftlinie. Durch den Umwegfaktor reagieren die Ringe sofort beim Ziehen der Regler."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Was passiert, wenn der Akku Richtung 0 % geht?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Das Fahrzeug warnt lange vorher, schlägt Schnelllader vor und drosselt erst ganz am Ende die Leistung. Mit der standardmäßigen 10-%-Reserve landest du entspannt an der Säule."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Woher stammen die Daten im Fahrzeugkatalog?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Aus einer statischen Datenpipeline auf Basis von OpenEV Data (CDLA-Permissive-2.0) sowie kuratierten Hersteller-Einträgen für den deutschen Markt."
+              }
+            }
+          ]
+        }
+      ]
+    }
+  </script>
 </head>
 <body>
   <a href="#top" class="skip-link">Zum Hauptinhalt springen</a>
