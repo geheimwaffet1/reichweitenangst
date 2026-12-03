@@ -211,7 +211,14 @@
           <div class="map-caption" aria-label="Kartenlegende">
             <span><i class="line-sample" aria-hidden="true"></i>Einfach</span>
             <span><i class="line-sample dashed" aria-hidden="true"></i>Hin &amp; Zurück</span>
-            <span class="tabular">Umwegfaktor 1,25</span>
+            <span class="detour-wrap">
+              <button type="button" class="detour-trigger tabular" id="detour-btn" aria-expanded="false" aria-controls="detour-popover">Umwegfaktor 1,25</button>
+              <div class="detour-popover" id="detour-popover" role="region" aria-label="Erklärung Umwegfaktor" hidden>
+                <strong>Umwegfaktor 1,25</strong>
+                <p>Echte Straßen sind im Schnitt ca. 25 % länger als die Luftlinie. Der Kartenradius ist deshalb bereits realistisch verkleinert (z. B. 400 km Reichweite = 320 km Luftlinie).</p>
+                <button type="button" class="link-btn" id="detour-to-faq">Mehr unter Fakten &amp; Tipps</button>
+              </div>
+            </span>
           </div>
 
           <div class="map-zoom" role="group" aria-label="Karten-Zoom">
