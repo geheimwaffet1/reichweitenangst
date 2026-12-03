@@ -30,6 +30,37 @@ function extractElements(html, tagName) {
   return [...html.matchAll(pattern)].map((match) => stripTags(match[1]));
 }
 
+function escapeRegex(value) {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function extractFaqEntries(html) {
+  return [...html.matchAll(/<details\b[^>]*>([\s\S]*?)<\/details>/gi)]
+    .map((match) => ({
+      question: extractElements(match[1], "summary")[0] || "",
+      answer: extractElements(match[1], "p").join(" "),
+    }))
+    .filter((entry) => entry.question.endsWith("?"));
+}
+
+function getLinkTags(html, rel) {
+  const relPattern = new RegExp(`\\brel=["']${escapeRegex(rel)}["']`, "i");
+  return [...html.matchAll(/<link\b[^>]*>/gi)]
+    .map((match) => match[0])
+    .filter((tag) => relPattern.test(tag));
+}
+
+function getMetaContent(html, attrName, attrValue) {
+  const escaped = escapeRegex(attrValue);
+  const tags = [...html.matchAll(/<meta\b[^>]*>/gi)].map((m) => m[0]);
+  const match = tags.find((tag) =>
+    new RegExp(`\\b${attrName}=["']${escaped}["']`, "i").test(tag)
+  );
+  if (!match) return null;
+  const contentMatch = match.match(/\bcontent=["']([^"']*)["']/i);
+  return contentMatch ? contentMatch[1] : null;
+}
+
 describe("Static HTML crawler contract (SEO & GEO)", () => {
   it("contains exactly one h1 heading with E-Auto-Reichweite focus", () => {
     const h1s = extractElements(indexHtml, "h1");
@@ -66,14 +97,7 @@ describe("Static HTML crawler contract (SEO & GEO)", () => {
   });
 
   it("delivers all FAQ questions and answers as native details elements in raw HTML", () => {
-    const detailsMatches = [...indexHtml.matchAll(/<details\b[^>]*>([\s\S]*?)<\/details>/gi)];
-    const faqEntries = detailsMatches
-      .map((match) => {
-        const summary = extractElements(match[1], "summary")[0] || "";
-        const answer = extractElements(match[1], "p").join(" ");
-        return { summary, answer };
-      })
-      .filter((entry) => entry.summary.endsWith("?"));
+    const faqEntries = extractFaqEntries(indexHtml);
 
     const expectedQuestions = [
       "Warum weicht die Reale Reichweite vom WLTP-Wert ab?",
@@ -89,7 +113,7 @@ describe("Static HTML crawler contract (SEO & GEO)", () => {
     );
 
     for (const question of expectedQuestions) {
-      const entry = faqEntries.find((item) => item.summary === question);
+      const entry = faqEntries.find((item) => item.question === question);
       assert.ok(entry, `Missing FAQ question in raw HTML: ${question}`);
       assert.ok(entry.answer.length >= 40, `FAQ answer too short for: ${question}`);
     }
@@ -119,9 +143,9 @@ describe("Canonical domain, crawler files & JSON-LD contract (#23)", () => {
     assert.ok(existsSync(cnamePath), "Expected CNAME file in repository root");
     assert.equal(readFileSync(cnamePath, "utf8").trim(), CANONICAL_DOMAIN);
 
-    const canonicalMatch = indexHtml.match(/<link\b[^>]*rel=["']canonical["'][^>]*>/i);
-    assert.ok(canonicalMatch, "Expected <link rel=\"canonical\"> in index.html");
-    const hrefMatch = canonicalMatch[0].match(/\bhref=["']([^"']+)["']/i);
+    const canonicalLinks = getLinkTags(indexHtml, "canonical");
+    assert.ok(canonicalLinks.length >= 1, "Expected <link rel=\"canonical\"> in index.html");
+    const hrefMatch = canonicalLinks[0].match(/\bhref=["']([^"']+)["']/i);
     assert.equal(hrefMatch?.[1], CANONICAL_URL);
   });
 
@@ -140,9 +164,8 @@ describe("Canonical domain, crawler files & JSON-LD contract (#23)", () => {
     ];
 
     for (const agent of requiredAgents) {
-      const escaped = agent.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
       const blockRegex = new RegExp(
-        `User-agent:\\s*${escaped}\\s*\\r?\\nAllow:\\s*/(?:\\r?\\n|$)`,
+        `User-agent:\\s*${escapeRegex(agent)}\\s*\\r?\\nAllow:\\s*/(?:\\r?\\n|$)`,
         "i"
       );
       assert.match(robots, blockRegex, `Expected Allow: / rule for User-agent: ${agent}`);
@@ -294,16 +317,16 @@ describe("Canonical domain, crawler files & JSON-LD contract (#23)", () => {
       );
     }
 
+    assert.ok(
+      featureText.includes(`${evModelsData.data.length} Fahrzeugvarianten`),
+      `WebApplication JSON-LD should reflect current catalog count (${evModelsData.data.length} Fahrzeugvarianten)`
+    );
+
     const faqPage = entities.find((item) => item["@type"] === "FAQPage");
     assert.ok(faqPage, "Expected FAQPage JSON-LD entity");
     assert.ok(Array.isArray(faqPage.mainEntity), "FAQPage must have mainEntity array");
 
-    const visibleFaqs = [...indexHtml.matchAll(/<details\b[^>]*>([\s\S]*?)<\/details>/gi)]
-      .map((match) => ({
-        question: extractElements(match[1], "summary")[0] || "",
-        answer: extractElements(match[1], "p").join(" "),
-      }))
-      .filter((entry) => entry.question.endsWith("?"));
+    const visibleFaqs = extractFaqEntries(indexHtml);
 
     const jsonLdFaqs = faqPage.mainEntity.map((item) => {
       assert.equal(item["@type"], "Question");
@@ -321,17 +344,6 @@ describe("Canonical domain, crawler files & JSON-LD contract (#23)", () => {
     );
   });
 });
-
-function getMetaContent(html, attrName, attrValue) {
-  const escaped = attrValue.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  const tags = [...html.matchAll(/<meta\b[^>]*>/gi)].map((m) => m[0]);
-  const match = tags.find((tag) =>
-    new RegExp(`\\b${attrName}=["']${escaped}["']`, "i").test(tag)
-  );
-  if (!match) return null;
-  const contentMatch = match.match(/\bcontent=["']([^"']*)["']/i);
-  return contentMatch ? contentMatch[1] : null;
-}
 
 describe("Open Graph, Twitter Cards, local assets & load polish contract (#24)", () => {
   it("declares complete Open Graph and Twitter Card metadata with canonical reichweitenangst.app URLs", () => {
@@ -369,9 +381,7 @@ describe("Open Graph, Twitter Cards, local assets & load polish contract (#24)",
     for (const page of ["index.html", "impressum.html", "datenschutz.html"]) {
       const html = readFileSync(resolve(ROOT, page), "utf8");
 
-      const iconLinks = [...html.matchAll(/<link\b[^>]*>/gi)]
-        .map((m) => m[0])
-        .filter((tag) => /\brel=["']icon["']/i.test(tag));
+      const iconLinks = getLinkTags(html, "icon");
       assert.ok(iconLinks.length >= 1, `Expected <link rel="icon"> on ${page}`);
 
       const svgIcon = iconLinks.find((tag) => /\btype=["']image\/svg\+xml["']/i.test(tag));
@@ -433,9 +443,7 @@ describe("Open Graph, Twitter Cards, local assets & load polish contract (#24)",
       "Deferred Leaflet script must appear before js/app.js to guarantee execution order"
     );
 
-    const preconnectHrefs = [...indexHtml.matchAll(/<link\b[^>]*>/gi)]
-      .map((m) => m[0])
-      .filter((tag) => /\brel=["']preconnect["']/i.test(tag))
+    const preconnectHrefs = getLinkTags(indexHtml, "preconnect")
       .map((tag) => tag.match(/\bhref=["']([^"']+)["']/i)?.[1])
       .filter(Boolean);
 
@@ -449,7 +457,3 @@ describe("Open Graph, Twitter Cards, local assets & load polish contract (#24)",
     );
   });
 });
-
-
-
-

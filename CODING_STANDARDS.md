@@ -16,7 +16,7 @@ Judgement-call standards enforced during `/code-review`. Mechanical checks live 
 ## Testing
 
 - Test observable external behaviour through public module interfaces (`node --test test/*.test.mjs` and `ruby test/build_data_test.rb`).
-- Keep tests independent of internal CSS class names, HTML markup regexes, or Leaflet/DOM mocks.
+- Keep domain and UI logic tests independent of internal CSS class names, HTML markup regexes, or Leaflet/DOM mocks. Static crawler/SEO contract tests that directly inspect raw HTML, meta tags, or JSON-LD files are the explicit exception under the zero-build setup.
 
 ## Domain vocabulary & honest data
 

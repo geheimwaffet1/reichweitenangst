@@ -22,7 +22,7 @@
 ## Berechnungsmethodik
 
 - **Reale Reichweite**: Nutzbarer Energieinhalt des Akkus (abzüglich Sicherheitsreserve, standardmäßig 10 %) geteilt durch den korrigierten Realverbrauch aus WLTP-Basisverbrauch, Fahrprofil und Wetterszenario.
-- **Temperatur- und Witterungseinfluss**: Temperaturen unter 20 °C erhöhen den Verbrauch um 1,2 % pro Grad, über 25 °C um 0,8 % pro Grad; Regen und Gegenwind addieren +8 %.
+- **Temperatur- und Witterungseinfluss**: Temperaturen unter 20 °C erhöhen den Verbrauch um 1,2 % pro Grad, über 25 °C um 0,8 % pro Grad; Regen und Gegenwind erhöhen den Verbrauch um +8 % (Faktor 1,08).
 - **Umwegfaktor 1,25**: Für die Kartenradien wird die Reale Reichweite durch den Umwegfaktor 1,25 geteilt, da reale Straßenstrecken im Schnitt rund 25 % länger sind als die direkte Luftlinie.
 
 ## Datenquellen & Datenschutz
