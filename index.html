@@ -39,138 +39,141 @@
     <!-- ==================== VIEW 1: MAP WORKSPACE ==================== -->
     <section id="view-map" class="view active" aria-label="Reichweiten-Karte">
       <div class="workspace">
-        <aside class="sidebar" aria-label="Fahrzeug- und Szenario-Steuerung">
-          <div class="sidebar-intro">
+        <aside class="sidebar" aria-label="Steuerung und Auswertung">
+          <div class="sidebar-top">
             <h1>Wie weit kommst du wirklich?</h1>
-            <p>Wähle bis zu 3 Fahrzeugvarianten, teste Sommer &amp; Winter und sieh sofort deine reale Reichweite ab deinem Startpunkt.</p>
+            <div class="seg-control" id="sidebar-tabs" role="tablist" aria-label="Seitenleiste">
+              <button type="button" class="seg-btn active" id="tab-plan" data-panel="plan" role="tab" aria-selected="true" aria-controls="panel-plan">Planen</button>
+              <button type="button" class="seg-btn" id="tab-insights" data-panel="insights" role="tab" aria-selected="false" aria-controls="panel-insights">Ziele &amp; Alltag</button>
+            </div>
           </div>
 
-          <!-- Active Vehicle Selection / Search -->
-          <div class="vehicle-section">
-            <div class="section-head">
-              <span class="section-label" id="active-vehicles-label">Aktive Vergleichsliste (max. 3)</span>
-              <div class="section-actions">
-                <button type="button" class="text-btn" id="btn-own-vehicle">+ Eigenes Fahrzeug</button>
-                <button type="button" class="text-btn" id="btn-open-catalog">Katalog →</button>
-              </div>
-            </div>
-
-            <div class="search-wrap">
-              <div class="search-input-box">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-                <input
-                  type="text"
-                  class="search-input"
-                  id="quick-search"
-                  role="combobox"
-                  aria-autocomplete="list"
-                  aria-expanded="false"
-                  aria-controls="quick-results"
-                  placeholder="Fahrzeugvariante suchen &amp; hinzufügen (z. B. ID.3, Model Y, Ioniq 5) …"
-                  autocomplete="off"
-                  aria-label="Fahrzeugvariante suchen und zur Vergleichsliste hinzufügen"
-                >
-              </div>
-              <div class="autocomplete-list" id="quick-results" role="listbox" aria-label="Suchvorschläge Fahrzeugvarianten"></div>
-            </div>
-
-            <div class="active-vehicles" id="active-vehicles" aria-live="polite"></div>
-            <div id="compare-delta-slot" class="compare-delta-slot" aria-live="polite"></div>
-          </div>
-
-          <!-- Weather Scenario & Driving Profile -->
-          <div class="control-block">
-            <div>
-              <div class="section-head section-head-tight">
-                <span class="section-label">Wetterszenario</span>
-                <span class="fine-note weather-status" id="live-weather-status" aria-live="polite">Lade Wetter …</span>
-              </div>
-              <div class="chip-grid" id="weather-scenarios" role="group" aria-label="Wetterszenario">
-                <button type="button" class="chip weather-active" data-scenario="live" aria-pressed="true">Aktuell</button>
-                <button type="button" class="chip" data-scenario="mild" aria-pressed="false">Mild 18 °C</button>
-                <button type="button" class="chip" data-scenario="summer" aria-pressed="false">Sommer 32 °C</button>
-                <button type="button" class="chip" data-scenario="winter" aria-pressed="false">Winter 0 °C</button>
-                <button type="button" class="chip" data-scenario="frost" aria-pressed="false">Frost -10 °C</button>
-              </div>
-            </div>
-
-            <div class="toggle-row">
-              <label for="rain-toggle">Regen / Gegenwind (+8 % Verbrauch)</label>
-              <label class="switch">
-                <input type="checkbox" id="rain-toggle">
-                <span class="switch-track"></span>
-              </label>
-            </div>
-
-            <div>
-              <div class="section-head section-head-tight">
-                <span class="section-label">Fahrprofil</span>
-              </div>
-              <div class="seg-bar" id="profile-bar" role="group" aria-label="Fahrprofil">
-                <button type="button" class="seg-btn" data-profile="1.0" aria-pressed="false">Stadt</button>
-                <button type="button" class="seg-btn" data-profile="1.1" aria-pressed="false">Landstraße</button>
-                <button type="button" class="seg-btn active" data-profile="1.3" aria-pressed="true">Autobahn 120</button>
-                <button type="button" class="seg-btn" data-profile="1.6" aria-pressed="false">Autobahn 150</button>
-              </div>
-            </div>
-
-            <details class="fine-tune" id="fine-tune">
-              <summary>
-                <span>Feineinstellungen (Ladestand, Reserve, Temperatur)</span>
-                <span class="tabular fine-summary" id="fine-summary">100 % · 10 % Res. · 14 °C</span>
-              </summary>
-              <div class="fine-tune-body">
-                <div class="slider-field">
-                  <label for="soc-slider">
-                    <span>Ladestand bei Abfahrt</span>
-                    <output id="soc-out" class="tabular">100 %</output>
-                  </label>
-                  <input type="range" id="soc-slider" min="10" max="100" step="1" value="100">
-                  <div class="mini-pills" role="group" aria-label="Ladestand Schnellauswahl">
-                    <button type="button" class="mini-pill" data-soc="50" aria-pressed="false">50 %</button>
-                    <button type="button" class="mini-pill" data-soc="80" aria-pressed="false">80 % (Alltag)</button>
-                    <button type="button" class="mini-pill active" data-soc="100" aria-pressed="true">100 % (Reise)</button>
-                  </div>
+          <!-- Sidebar Tab 1: Planen -->
+          <div class="sidebar-panel active" id="panel-plan" role="tabpanel" aria-labelledby="tab-plan">
+            <div class="panel-section">
+              <div class="section-row">
+                <h2 class="section-title" id="active-vehicles-label">Vergleichsliste</h2>
+                <div class="section-actions">
+                  <button type="button" class="link-btn" id="btn-own-vehicle">+ Eigenes Fahrzeug</button>
+                  <button type="button" class="link-btn" id="btn-open-catalog">Katalog</button>
                 </div>
+              </div>
 
-                <div class="slider-field">
-                  <label for="temp-slider">
-                    <span>Außentemperatur manuell</span>
-                    <output id="temp-out" class="tabular">14 °C</output>
-                  </label>
-                  <input type="range" id="temp-slider" min="-20" max="40" step="1" value="14">
+              <div class="vehicle-list" id="active-vehicles" aria-live="polite"></div>
+
+              <div class="search-wrap">
+                <div class="search-input-box">
+                  <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                  <input
+                    type="text"
+                    class="search-input"
+                    id="quick-search"
+                    role="combobox"
+                    aria-autocomplete="list"
+                    aria-expanded="false"
+                    aria-controls="quick-results"
+                    placeholder="Fahrzeugvariante hinzufügen (z. B. ID.3, Model Y, Ioniq 5)"
+                    autocomplete="off"
+                    aria-label="Fahrzeugvariante suchen und zur Vergleichsliste hinzufügen"
+                  >
                 </div>
+                <div class="autocomplete-list" id="quick-results" role="listbox" aria-label="Suchvorschläge Fahrzeugvarianten"></div>
+              </div>
 
-                <div class="toggle-row">
-                  <label for="reserve-toggle">10 % Sicherheitsreserve einplanen</label>
-                  <label class="switch">
-                    <input type="checkbox" id="reserve-toggle" checked>
-                    <span class="switch-track"></span>
-                  </label>
+              <div id="compare-delta-slot" class="compare-delta-slot" aria-live="polite"></div>
+            </div>
+
+            <div class="panel-section">
+              <div class="control-group">
+                <div class="control-label-row">
+                  <span>Fahrprofil</span>
+                  <span id="profile-summary">Autobahn 120 km/h</span>
                 </div>
+                <div class="seg-control" id="profile-bar" role="group" aria-label="Fahrprofil">
+                  <button type="button" class="seg-btn" data-profile="1.0" aria-pressed="false">Stadt</button>
+                  <button type="button" class="seg-btn" data-profile="1.1" aria-pressed="false">Land</button>
+                  <button type="button" class="seg-btn active" data-profile="1.3" aria-pressed="true">120 km/h</button>
+                  <button type="button" class="seg-btn" data-profile="1.6" aria-pressed="false">150 km/h</button>
+                </div>
+              </div>
 
-                <div id="own-vehicle-sliders" class="own-vehicle-sliders" hidden>
+              <div class="control-group">
+                <div class="control-label-row">
+                  <span>Wetterszenario</span>
+                  <span class="tabular" id="live-weather-status" aria-live="polite">Aktuell, 14 °C</span>
+                </div>
+                <div class="seg-control" id="weather-scenarios" role="group" aria-label="Wetterszenario">
+                  <button type="button" class="seg-btn active" data-scenario="live" aria-pressed="true">Aktuell</button>
+                  <button type="button" class="seg-btn" data-scenario="mild" aria-pressed="false">18 °C</button>
+                  <button type="button" class="seg-btn" data-scenario="summer" aria-pressed="false">32 °C</button>
+                  <button type="button" class="seg-btn" data-scenario="winter" aria-pressed="false">0 °C</button>
+                  <button type="button" class="seg-btn" data-scenario="frost" aria-pressed="false">-10 °C</button>
+                </div>
+              </div>
+
+              <div class="toggle-row">
+                <label for="rain-toggle">Regen und Gegenwind (+8 % Verbrauch)</label>
+                <label class="switch">
+                  <input type="checkbox" id="rain-toggle">
+                  <span class="switch-track"></span>
+                </label>
+              </div>
+
+              <details class="fine-tune" id="fine-tune">
+                <summary>
+                  <span>Feineinstellungen</span>
+                  <span class="tabular section-note" id="fine-summary">100 % Akku · 10 % Reserve</span>
+                </summary>
+                <div class="fine-tune-body">
                   <div class="slider-field">
-                    <label for="custom-bat">
-                      <span>Eigenes Fahrzeug – Akku netto</span>
-                      <output id="custom-bat-out" class="tabular">65,0 kWh</output>
+                    <label for="soc-slider">
+                      <span>Ladestand bei Abfahrt</span>
+                      <output id="soc-out" class="tabular">100 %</output>
                     </label>
-                    <input type="range" id="custom-bat" min="18" max="130" step="0.5" value="65">
+                    <input type="range" id="soc-slider" min="10" max="100" step="1" value="100">
                   </div>
+
                   <div class="slider-field">
-                    <label for="custom-cons">
-                      <span>Eigenes Fahrzeug – WLTP-Verbrauch</span>
-                      <output id="custom-cons-out" class="tabular">15,5 kWh/100 km</output>
+                    <label for="temp-slider">
+                      <span>Außentemperatur manuell</span>
+                      <output id="temp-out" class="tabular">14 °C</output>
                     </label>
-                    <input type="range" id="custom-cons" min="10" max="28" step="0.1" value="15.5">
+                    <input type="range" id="temp-slider" min="-20" max="40" step="1" value="14">
+                  </div>
+
+                  <div class="toggle-row">
+                    <label for="reserve-toggle">10 % Sicherheitsreserve einplanen</label>
+                    <label class="switch">
+                      <input type="checkbox" id="reserve-toggle" checked>
+                      <span class="switch-track"></span>
+                    </label>
+                  </div>
+
+                  <div id="own-vehicle-sliders" class="own-vehicle-sliders" hidden>
+                    <div class="slider-field">
+                      <label for="custom-bat">
+                        <span>Eigenes Fahrzeug – Akku netto</span>
+                        <output id="custom-bat-out" class="tabular">65,0 kWh</output>
+                      </label>
+                      <input type="range" id="custom-bat" min="18" max="130" step="0.5" value="65">
+                    </div>
+                    <div class="slider-field">
+                      <label for="custom-cons">
+                        <span>Eigenes Fahrzeug – WLTP-Verbrauch</span>
+                        <output id="custom-cons-out" class="tabular">15,5 kWh/100 km</output>
+                      </label>
+                      <input type="range" id="custom-cons" min="10" max="28" step="0.1" value="15.5">
+                    </div>
                   </div>
                 </div>
-              </div>
-            </details>
+              </details>
+            </div>
           </div>
 
-          <!-- Mount container for Ticket #6: Erreichbare Ziele, Alltags-Check, Schnelllade-Kontext -->
-          <div class="insight-stack" id="insights-stack"></div>
+          <!-- Sidebar Tab 2: Ziele & Alltag -->
+          <div class="sidebar-panel" id="panel-insights" role="tabpanel" aria-labelledby="tab-insights">
+            <div class="insight-stack" id="insights-stack"></div>
+          </div>
         </aside>
 
         <div class="map-stage" id="map-stage">

@@ -97,9 +97,9 @@ export function initCompare({ getAppContext, onRender }) {
         : `<span>Aktive Fahrzeuge liegen bei der <strong>Realen Reichweite</strong> gleichauf</span>`;
 
     deltaEl.innerHTML = `
-      <div class="delta-banner">
+      <div class="compare-line">
         ${summaryHtml}
-        <button type="button" class="text-btn" data-open-compare="1">Details →</button>
+        <button type="button" class="link-btn" data-open-compare="1">Vergleichen</button>
       </div>
     `;
   }

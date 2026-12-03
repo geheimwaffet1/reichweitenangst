@@ -37,6 +37,7 @@ const weatherScenarios = Object.fromEntries(
 
 const state = {
   view: "map",
+  sidebarPanel: "plan",
   selectedIds: [],
   focusedId: null,
   start: { ...DEFAULT_START_POINT },
@@ -176,10 +177,21 @@ export function addToCompare(id, { replaceFirstIfFull = false, fitMap = true } =
   return res;
 }
 
+export function switchSidebarPanel(panel) {
+  if (panel !== "plan" && panel !== "insights") return;
+  state.sidebarPanel = panel;
+  document.querySelectorAll("#sidebar-tabs [data-panel]").forEach((btn) => {
+    const active = btn.dataset.panel === panel;
+    btn.classList.toggle("active", active);
+    btn.setAttribute("aria-selected", String(active));
+  });
+  document.getElementById("panel-plan")?.classList.toggle("active", panel === "plan");
+  document.getElementById("panel-insights")?.classList.toggle("active", panel === "insights");
+}
+
 export function focusVehicleSearch({ openDropdown = false } = {}) {
   if (state.view !== "map") switchView("map", false);
-  const planTab = document.querySelector('#sidebar-tabs [data-panel="plan"]');
-  if (planTab) planTab.click();
+  switchSidebarPanel("plan");
   const qInput = document.getElementById("quick-search");
   if (!qInput) return;
   if (!openDropdown) suppressSearchDropdownOnFocus = true;
@@ -193,7 +205,7 @@ export function removeFromCompare(id) {
     state.selectedIds = res.selectedIds;
     state.focusedId = res.focusedId;
     renderAll(false);
-    if (state.selectedIds.length === 0 && state.view === "map") {
+    if (state.selectedIds.length === 0 && state.view === "map" && state.sidebarPanel === "plan") {
       focusVehicleSearch({ openDropdown: false });
     }
   }
@@ -216,12 +228,13 @@ export function activateCustomVehicle() {
   const res = addVehicleToCompare(state, "custom", { replaceFirstIfFull: false });
   if (res.status === "full") {
     showToast(
-      `Maximal ${MAX_COMPARE_VEHICLES} Fahrzeuge in der Vergleichsliste – entferne erst eines für ein Eigenes Fahrzeug.`
+      `Maximal ${MAX_COMPARE_VEHICLES} Fahrzeugvarianten in der Vergleichsliste – entferne erst eine für ein Eigenes Fahrzeug.`
     );
     return res;
   }
   state.selectedIds = res.selectedIds;
   state.focusedId = res.focusedId;
+  switchSidebarPanel("plan");
   const fineTune = document.getElementById("fine-tune");
   if (fineTune) fineTune.open = true;
   renderAll(res.status === "added");
@@ -276,7 +289,6 @@ export function switchView(view, fitMap = false) {
 
 async function fetchLiveWeather(lat, lng, place) {
   const reqId = ++weatherReqId;
-  const statusEl = document.getElementById("live-weather-status");
   try {
     const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat.toFixed(1)}&longitude=${lng.toFixed(1)}&current=temperature_2m`;
     const res = await fetch(url);
@@ -287,9 +299,7 @@ async function fetchLiveWeather(lat, lng, place) {
 
     state.liveTemp = Math.round(temp);
     weatherScenarios.live.temp = state.liveTemp;
-    const liveBtn = document.querySelector('#weather-scenarios [data-scenario="live"]');
-    if (liveBtn) liveBtn.textContent = `Aktuell ${state.liveTemp} °C`;
-    if (statusEl) statusEl.textContent = `Open-Meteo: ${state.liveTemp} °C (${place})`;
+    weatherScenarios.live.place = place;
 
     if (state.weatherScenario === "live") {
       state.temp = state.liveTemp;
@@ -299,26 +309,45 @@ async function fetchLiveWeather(lat, lng, place) {
     }
   } catch {
     if (reqId !== weatherReqId) return;
-    if (statusEl) statusEl.textContent = `Standardwert ${state.liveTemp} °C (offline)`;
+    weatherScenarios.live.place = null;
+    if (state.weatherScenario === "live") {
+      renderControlReadouts();
+    }
   }
 }
+
+const WEATHER_LABELS = {
+  live: "Aktuell",
+  mild: "Mild",
+  summer: "Sommer",
+  winter: "Winter",
+  frost: "Frost",
+  custom: "Manuell",
+};
 
 function renderControlReadouts() {
   const socOut = document.getElementById("soc-out");
   const tempOut = document.getElementById("temp-out");
   const fineSummary = document.getElementById("fine-summary");
+  const profileSummary = document.getElementById("profile-summary");
+  const weatherStatus = document.getElementById("live-weather-status");
   const customBatOut = document.getElementById("custom-bat-out");
   const customConsOut = document.getElementById("custom-cons-out");
   const ownVehicleSliders = document.getElementById("own-vehicle-sliders");
+  const profileLabel = getProfileLabel(state.profile);
 
   if (socOut) socOut.textContent = `${state.soc} %`;
   if (tempOut) tempOut.textContent = `${state.temp} °C`;
+  if (profileSummary) profileSummary.textContent = profileLabel;
+  if (weatherStatus) {
+    const label = WEATHER_LABELS[state.weatherScenario] || "Manuell";
+    weatherStatus.textContent = `${label}, ${state.temp} °C`;
+  }
   if (fineSummary) {
-    fineSummary.textContent = `${state.soc} % · ${state.reserve ? "10 % Res." : "ohne Res."} · ${state.temp} °C`;
+    fineSummary.textContent = `${state.soc} % Akku · ${state.reserve ? "10 % Reserve" : "ohne Reserve"}`;
   }
   const headerConditions = document.getElementById("header-conditions");
   if (headerConditions) {
-    const profileLabel = getProfileLabel(state.profile);
     const rainSuffix = state.rain ? " · Regen" : "";
     headerConditions.textContent = `${profileLabel} · ${state.temp} °C${rainSuffix} · ${state.soc} %`;
   }
@@ -330,20 +359,14 @@ function renderControlReadouts() {
     ownVehicleSliders.hidden = !state.selectedIds.includes("custom");
   }
 
-  document.querySelectorAll("#weather-scenarios .chip").forEach((btn) => {
+  document.querySelectorAll("#weather-scenarios .seg-btn").forEach((btn) => {
     const active = btn.dataset.scenario === state.weatherScenario;
-    btn.classList.toggle("weather-active", active);
+    btn.classList.toggle("active", active);
     btn.setAttribute("aria-pressed", String(active));
   });
 
   document.querySelectorAll("#profile-bar .seg-btn").forEach((btn) => {
     const active = Number(btn.dataset.profile) === state.profile;
-    btn.classList.toggle("active", active);
-    btn.setAttribute("aria-pressed", String(active));
-  });
-
-  document.querySelectorAll("[data-soc]").forEach((btn) => {
-    const active = Number(btn.dataset.soc) === state.soc;
     btn.classList.toggle("active", active);
     btn.setAttribute("aria-pressed", String(active));
   });
@@ -423,32 +446,19 @@ function renderActiveVehicles() {
   wrap.innerHTML = active
     .map(({ vehicle: v, color, metrics }) => {
       const isFocused = v.id === state.focusedId;
-      const dcText = v.dcMaxKw ? `${v.dcMaxKw} kW DC` : "DC k. A.";
-      const metaParts = [v.years, `${fmt1.format(v.batteryNetKwh)} kWh netto`, v.bodyStyle].filter(Boolean);
-      const removeButton = `<button type="button" class="icon-btn" data-remove-id="${esc(v.id)}" aria-label="${esc(v.make)} ${esc(v.model)} entfernen" title="Aus Vergleich entfernen">
-               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-             </button>`;
-
+      const dcText = v.dcMaxKw ? `${fmt0.format(v.dcMaxKw)} kW DC` : "DC k. A.";
       return `
-        <div class="v-card ${isFocused ? "focused" : ""}" style="--slot-color:${color}" data-focus-id="${esc(v.id)}">
-          <div class="v-card-top">
-            <button type="button" class="v-card-select" data-focus-id="${esc(v.id)}" aria-pressed="${isFocused}">
-              <span class="v-name">${esc(v.make)} ${esc(v.model)}</span>
-              <span class="v-meta">${esc(metaParts.join(" · "))}</span>
-            </button>
-            ${removeButton}
+        <div class="vehicle-item${isFocused ? " focused" : ""}" data-focus-id="${esc(v.id)}">
+          <span class="vehicle-dot" style="background:${color}" aria-hidden="true"></span>
+          <button type="button" class="vehicle-info" data-focus-id="${esc(v.id)}" aria-pressed="${isFocused}">
+            <span class="vehicle-name">${esc(v.make)} ${esc(v.model)}</span>
+            <span class="vehicle-sub tabular">${fmt1.format(metrics.realConsumption)} kWh/100 km · ${esc(dcText)}</span>
+          </button>
+          <div class="vehicle-range tabular">
+            <div class="vehicle-km">${fmt0.format(metrics.range)} km</div>
+            <div class="vehicle-return">${fmt0.format(metrics.returnRange)} km Hin &amp; Zurück</div>
           </div>
-          <div class="v-card-metrics">
-            <div class="v-range tabular">
-              <span class="v-range-num">${fmt0.format(metrics.range)}</span>
-              <span class="v-range-unit">km real</span>
-            </div>
-            <div class="v-submetrics tabular">
-              <span>${fmt1.format(metrics.realConsumption)} kWh/100</span>
-              <span>·</span>
-              <span>${esc(dcText)}</span>
-            </div>
-          </div>
+          <button type="button" class="icon-remove" data-remove-id="${esc(v.id)}" aria-label="${esc(v.make)} ${esc(v.model)} entfernen" title="Aus Vergleichsliste entfernen">×</button>
         </div>
       `;
     })
@@ -492,6 +502,25 @@ function wireEvents() {
 
   document.getElementById("btn-open-catalog")?.addEventListener("click", () => switchView("catalog"));
   document.getElementById("btn-own-vehicle")?.addEventListener("click", activateCustomVehicle);
+
+  // Sidebar 2-tab segmented control (Planen | Ziele & Alltag)
+  const sidebarTabs = document.getElementById("sidebar-tabs");
+  sidebarTabs?.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-panel]");
+    if (btn) switchSidebarPanel(btn.dataset.panel);
+  });
+  sidebarTabs?.addEventListener("keydown", (e) => {
+    if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+    const tabs = [...sidebarTabs.querySelectorAll("[data-panel]")];
+    if (tabs.length < 2) return;
+    const idx = tabs.indexOf(document.activeElement);
+    if (idx === -1) return;
+    e.preventDefault();
+    const nextIdx = e.key === "ArrowRight" ? (idx + 1) % tabs.length : (idx - 1 + tabs.length) % tabs.length;
+    const nextTab = tabs[nextIdx];
+    switchSidebarPanel(nextTab.dataset.panel);
+    nextTab.focus();
+  });
 
   function setDropdownOpen(input, list, isOpen) {
     if (!list) return;
@@ -729,15 +758,6 @@ function wireEvents() {
   document.getElementById("soc-slider")?.addEventListener("input", (e) => {
     state.soc = Number(e.target.value);
     renderAll(false);
-  });
-
-  document.querySelectorAll("[data-soc]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      state.soc = Number(btn.dataset.soc);
-      const socSlider = document.getElementById("soc-slider");
-      if (socSlider) socSlider.value = String(state.soc);
-      renderAll(false);
-    });
   });
 
   document.getElementById("temp-slider")?.addEventListener("input", (e) => {
