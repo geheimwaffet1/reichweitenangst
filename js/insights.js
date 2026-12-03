@@ -56,78 +56,80 @@ function buildInsightsShell(commuteKm) {
 
 function buildEditorialMarkup() {
   return `
-    <div class="editorial-head">
-      <h2>Fakten statt Reichweitenangst</h2>
-      <p>Die Sorge vor dem leeren Akku ist fast immer größer als die Realität. Drei Zahlen und ein paar einfache Gewohnheiten nehmen den Druck raus.</p>
+    <div class="page-head">
+      <div>
+        <h1>Fakten statt Reichweitenangst</h1>
+        <p>Die Sorge vor dem leeren Akku ist fast immer größer als die Realität. Drei Zahlen und sechs einfache Gewohnheiten nehmen den Druck raus.</p>
+      </div>
     </div>
 
-    <div class="facts-grid">
-      <article class="fact-card">
-        <div class="fact-num tabular">&lt; 40 km</div>
-        <h3>Typische Tagesstrecke</h3>
+    <div class="facts-row">
+      <article class="fact-item">
+        <div class="fact-value tabular">&lt; 40 km</div>
+        <h2>Typische Tagesstrecke</h2>
         <p>Über 85 % aller Autofahrten in Deutschland sind kürzer als 50 km. Selbst ein kompaktes E-Auto schafft eine ganze Arbeitswoche ohne Zwischenladen.</p>
       </article>
-      <article class="fact-card">
-        <div class="fact-num tabular">20–30 Min.</div>
-        <h3>Nachladen im Sweet Spot</h3>
-        <p>Zwischen 10 und 80 % laden moderne E-Autos am Schnelllader am zügigsten – etwa so lang wie eine entspannte Pause auf der Langstrecke.</p>
+      <article class="fact-item">
+        <div class="fact-value tabular">20–30 Min.</div>
+        <h2>Nachladen im Sweet Spot</h2>
+        <p>Zwischen 10 und 80 % laden moderne E-Autos am Schnelllader am zügigsten, etwa so lang wie eine entspannte Pause auf der Langstrecke.</p>
       </article>
-      <article class="fact-card">
-        <div class="fact-num tabular">20–30 %</div>
-        <h3>Ehrlicher Winter-Puffer</h3>
-        <p>Kälte erhöht den Verbrauch vor allem auf Kurzstrecken. Wer das vorher im Winter-Szenario einplant, erlebt auf der Straße keine Überraschung.</p>
+      <article class="fact-item">
+        <div class="fact-value tabular">20–30 %</div>
+        <h2>Ehrlicher Winter-Puffer</h2>
+        <p>Kälte erhöht den Verbrauch vor allem auf Kurzstrecken. Wer das vorher im Wetterszenario Winter einplant, erlebt auf der Straße keine Überraschung.</p>
       </article>
     </div>
 
-    <div class="tips-faq-grid">
+    <div class="editorial-split">
       <div>
-        <h3 class="editorial-subhead">Sechs einfache Tipps für entspannte Kilometer</h3>
-        <div class="tips-list">
-          <article class="tip-item">
-            <h4>Am Kabel vorkonditionieren</h4>
-            <p>Innenraum und Akku vorheizen, solange das Auto noch an der Wallbox hängt – die Wärme kostet dann keinen Kilometer Reichweite.</p>
+        <h2>Sechs einfache Tipps für entspannte Kilometer</h2>
+        <div class="tips-grid">
+          <article class="tip">
+            <h3>Am Kabel vorkonditionieren</h3>
+            <p>Innenraum und Akku vorheizen, solange das Fahrzeug an der Wallbox hängt. Die Wärme kostet dann keinen Kilometer Reichweite.</p>
           </article>
-          <article class="tip-item">
-            <h4>120 statt 150 km/h</h4>
-            <p>Luftwiderstand wächst quadratisch. Auf der Autobahn bringt ruhiges Mitschwimmen oft 20–25 % mehr Reichweite bei minimaler Fahrzeitdifferenz.</p>
+          <article class="tip">
+            <h3>120 statt 150 km/h</h3>
+            <p>Luftwiderstand wächst quadratisch. Ruhiges Mitschwimmen bringt oft 20 bis 25 % mehr Reichweite bei minimaler Fahrzeitdifferenz.</p>
           </article>
-          <article class="tip-item">
-            <h4>Lieber kurz &amp; früh laden</h4>
-            <p>Zwei kurze Stopps zwischen 10 und 75 % sind auf Langstrecken meist deutlich schneller als einmal mühsam bis 100 % vollzutanken.</p>
+          <article class="tip">
+            <h3>Lieber kurz und früh laden</h3>
+            <p>Zwei kurze Stopps zwischen 10 und 75 % sind auf Langstrecken meist deutlich schneller als einmal bis 100 % vollzutanken.</p>
           </article>
-          <article class="tip-item">
-            <h4>Rekuperation nutzen</h4>
+          <article class="tip">
+            <h3>Rekuperation nutzen</h3>
             <p>Vorausschauend ausrollen lassen statt spät zu bremsen speist Bremsenergie direkt zurück in den Akku.</p>
           </article>
-          <article class="tip-item">
-            <h4>Sitzheizung vor Innenraum</h4>
+          <article class="tip">
+            <h3>Sitzheizung vor Innenraum</h3>
             <p>Sitz- und Lenkradheizung brauchen nur einen Bruchteil der Leistung einer voll aufgedrehten Kabinenheizung.</p>
           </article>
-          <article class="tip-item">
-            <h4>Reifendruck im Blick</h4>
-            <p>Korrekter Luftdruck senkt den Rollwiderstand spürbar – besonders bei Temperaturstürzen im Herbst.</p>
+          <article class="tip">
+            <h3>Reifendruck im Blick</h3>
+            <p>Korrekter Luftdruck senkt den Rollwiderstand spürbar, besonders bei Temperaturstürzen im Herbst.</p>
           </article>
         </div>
       </div>
 
       <div>
-        <h3 class="editorial-subhead">Häufige Fragen</h3>
-        <div class="faq-box">
+        <h2>Häufige Fragen</h2>
+        <div class="faq-list">
           <details open>
-            <summary>Warum weicht die reale Reichweite vom WLTP-Wert ab?</summary>
-            <p>WLTP ist ein genormter Labortest bei milden Temperaturen und moderatem Tempo. Hohes Autobahntempo, Kälte und Regen erhöhen den Verbrauch im Alltag – genau das bilden unsere Wetterszenarien transparent ab.</p>
+            <summary>Warum weicht die Reale Reichweite vom WLTP-Wert ab?</summary>
+            <p>WLTP ist ein genormter Labortest bei milden Temperaturen und moderatem Tempo. Hohes Autobahntempo, Kälte und Regen erhöhen den Verbrauch im Alltag. Genau das bilden die Wetterszenarien transparent ab.</p>
           </details>
           <details>
             <summary>Warum zeigt die Karte Kreise mit Umwegfaktor 1,25?</summary>
-            <p>Straßen verlaufen nicht schnurgerade. Im Schnitt sind reale Strecken rund 25 % länger als die Luftlinie. Durch den Umwegfaktor reagieren die Ringe sofort beim Ziehen der Regler – ohne Wartezeit oder API-Limits.</p>
+            <p>Straßen verlaufen nicht schnurgerade. Im Schnitt sind reale Strecken rund 25 % länger als die Luftlinie. Durch den Umwegfaktor reagieren die Ringe sofort beim Ziehen der Regler.</p>
           </details>
           <details>
-            <summary>Was passiert, wenn der Akku wirklich Richtung 0 % geht?</summary>
-            <p>Das Fahrzeug warnt lange vorher, schlägt Schnelllader vor und drosselt erst ganz am Ende die Leistung. Mit unserer standardmäßigen 10-%-Reserve landest du aber ohnehin entspannt an der Säule.</p>
+            <summary>Was passiert, wenn der Akku Richtung 0 % geht?</summary>
+            <p>Das Fahrzeug warnt lange vorher, schlägt Schnelllader vor und drosselt erst ganz am Ende die Leistung. Mit der standardmäßigen 10-%-Reserve landest du entspannt an der Säule.</p>
           </details>
           <details>
-            <summary>Woher stammen die Fahrzeugdaten im Katalog?</summary>
-            <p>Aus unserer statischen Datenpipeline auf Basis von OpenEV Data (CDLA-Permissive-2.0) sowie eigenen kuratierten Hersteller-Einträgen für den deutschen Markt.</p>
+            <summary>Woher stammen die Daten im Fahrzeugkatalog?</summary>
+            <p>Aus einer statischen Datenpipeline auf Basis von OpenEV Data (CDLA-Permissive-2.0) sowie kuratierten Hersteller-Einträgen für den deutschen Markt.</p>
           </details>
         </div>
       </div>
