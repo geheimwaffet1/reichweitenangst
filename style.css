@@ -1312,7 +1312,8 @@ input[type="range"] {
   margin-bottom: 24px;
 }
 
-.page-head h1 {
+.page-head h1,
+.page-head h2 {
   margin: 0 0 6px;
   font-size: clamp(1.625rem, 2.4vw, 2rem);
   font-weight: 800;
@@ -1346,7 +1347,8 @@ input[type="range"] {
   margin-bottom: 6px;
 }
 
-.fact-item h2 {
+.fact-item h2,
+.fact-item h3 {
   margin: 0 0 8px;
   font-size: var(--text-heading);
   font-weight: 700;
@@ -1440,6 +1442,45 @@ input[type="range"] {
   font-size: var(--text-body);
   color: var(--ink-secondary);
   max-width: 58ch;
+}
+
+.methodology {
+  margin-top: 44px;
+  padding-top: 32px;
+  border-top: 1px solid var(--border);
+}
+
+.methodology h2 {
+  margin: 0 0 10px;
+  font-size: var(--text-heading);
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+
+.methodology-lead {
+  margin: 0 0 24px;
+  font-size: var(--text-body);
+  color: var(--ink-secondary);
+  max-width: 72ch;
+}
+
+.methodology-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px 32px;
+}
+
+.methodology-item h3 {
+  margin: 0 0 6px;
+  font-size: var(--text-body);
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.methodology-item p {
+  margin: 0;
+  font-size: var(--text-body);
+  color: var(--ink-secondary);
 }
 
 /* ---------- View 2: Catalog ---------- */
@@ -2160,6 +2201,11 @@ mark {
     gap: 36px;
   }
 
+  .methodology-grid {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+
   .filter-bar {
     grid-template-columns: 1fr 1fr;
   }
@@ -2258,6 +2304,11 @@ mark {
   .tips-grid {
     grid-template-columns: 1fr;
     gap: 18px;
+  }
+
+  .methodology {
+    margin-top: 32px;
+    padding-top: 24px;
   }
 
   .catalog-shell {
