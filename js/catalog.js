@@ -1,7 +1,6 @@
 import { WEATHER_SCENARIOS, getProfileLabel } from "./domain.js";
-import { esc, fmt0, fmt1, kwToPs } from "./format.js";
+import { esc, fmt0, fmt1 } from "./format.js";
 import {
-  CATALOG_PRESETS,
   CATALOG_SORT_OPTIONS,
   DEFAULT_CATALOG_FILTERS,
   getBrandCounts,
@@ -18,132 +17,100 @@ function formatConditionsSummary(state) {
   if (state.weatherScenario === "custom") {
     weatherLabel = `${state.temp} °C`;
   } else if (state.weatherScenario === "live") {
-    weatherLabel = `Aktuell (${state.temp} °C)`;
+    weatherLabel = `Aktuell ${state.temp} °C`;
   } else {
     weatherLabel = WEATHER_SCENARIOS[state.weatherScenario]?.label || `${state.temp} °C`;
   }
 
-  const rainPart = state.rain ? " · Regen/Gegenwind" : "";
+  const rainPart = state.rain ? ", Regen/Gegenwind" : "";
   const reservePart = state.reserve ? " (inkl. 10 % Reserve)" : " (ohne Reserve)";
-  return `${profLabel} · ${weatherLabel}${rainPart} · ${state.soc} % Ladestand${reservePart}`;
+  return `${profLabel}, ${weatherLabel}${rainPart}, ${state.soc} % Ladestand${reservePart}`;
+}
+
+function hasActiveFilters(filters) {
+  return (
+    String(filters.search || "").trim() !== "" ||
+    filters.brand !== "" ||
+    filters.bodyStyles.size > 0 ||
+    filters.drivetrain !== "" ||
+    filters.sort !== DEFAULT_CATALOG_FILTERS.sort
+  );
 }
 
 function buildShellMarkup() {
-  const presetButtons = CATALOG_PRESETS.map(
-    (p) =>
-      `<button type="button" class="chip${p.id === "all" ? " active" : ""}" data-cpreset="${esc(p.id)}" aria-pressed="${p.id === "all" ? "true" : "false"}">${esc(p.label)}</button>`
-  ).join("");
-
   const sortOptions = CATALOG_SORT_OPTIONS.map(
     (opt) => `<option value="${esc(opt.id)}">${esc(opt.label)}</option>`
   ).join("");
 
   return `
     <div class="catalog-shell">
-      <div class="catalog-hero">
+      <div class="catalog-head">
         <div>
-          <h1>Fahrzeugkatalog Deutschland</h1>
-          <p>Alle erfassten reinen E-Auto-Fahrzeugvarianten auf dem deutschen Markt – direkt filterbar nach realer Reichweite, Ladeleistung &amp; Karosserie.</p>
+          <h1>Fahrzeugkatalog</h1>
+          <p>Alle Reichweiten werden live für deine aktuellen Bedingungen berechnet (<span id="cat-cond-inline"></span>).</p>
         </div>
+        <button type="button" class="primary-btn" id="cat-to-map">Zur Karte (<span class="tabular" id="cat-sel-count">0</span> aktiv)</button>
       </div>
 
-      <div class="cond-banner">
-        <div>
-          <strong>Live-Bedingungen für alle Reichweitenwerte:</strong>
-          <span id="cat-cond-summary">Autobahn 120 km/h · Aktuell · 100 % Ladestand (inkl. 10 % Reserve)</span>
+      <div class="filter-bar" role="region" aria-label="Katalogfilter">
+        <input
+          type="search"
+          class="input-clean"
+          id="f-search"
+          placeholder="Marke oder Modell suchen"
+          aria-label="Marke oder Modell suchen"
+          autocomplete="off"
+        >
+        <select class="select-clean" id="f-brand" aria-label="Marke">
+          <option value="">Alle Marken</option>
+        </select>
+        <select class="select-clean" id="f-body" aria-label="Karosserieform">
+          <option value="">Alle Karosserien</option>
+        </select>
+        <div class="seg-control" id="f-drive-bar" role="group" aria-label="Antrieb">
+          <button type="button" class="seg-btn active" data-drive="" aria-pressed="true">Alle</button>
+          <button type="button" class="seg-btn" data-drive="FWD" aria-pressed="false">FWD</button>
+          <button type="button" class="seg-btn" data-drive="RWD" aria-pressed="false">RWD</button>
+          <button type="button" class="seg-btn" data-drive="AWD" aria-pressed="false">AWD</button>
         </div>
-        <div class="chip-grid" id="cat-quick-weather" role="group" aria-label="Wetterszenario schnell wählen">
-          <button type="button" class="chip" data-scenario="mild" aria-pressed="false">Mild 18 °C</button>
-          <button type="button" class="chip" data-scenario="winter" aria-pressed="false">Winter 0 °C</button>
-          <button type="button" class="chip" data-scenario="frost" aria-pressed="false">Frost -10 °C</button>
-        </div>
+        <select class="select-clean" id="f-sort" aria-label="Sortierung">
+          ${sortOptions}
+        </select>
       </div>
 
-      <div class="preset-strip" id="catalog-presets" role="group" aria-label="Schnellfilter">
-        ${presetButtons}
+      <div class="catalog-meta-row">
+        <div class="catalog-count tabular" id="catalog-count" aria-live="polite">0 Fahrzeugvarianten</div>
+        <button type="button" class="text-btn" id="btn-reset-filters" hidden>Zurücksetzen</button>
       </div>
 
-      <div class="catalog-layout">
-        <aside class="filter-panel" aria-label="Katalogfilter">
-          <div class="section-head filter-panel-head">
-            <span class="section-label">Filter</span>
-            <button type="button" class="text-btn" id="btn-reset-filters">Zurücksetzen</button>
-          </div>
-
-          <div class="filter-group">
-            <label class="fg-title" for="f-search">Suche</label>
-            <input type="search" class="search-input filter-search-input" id="f-search" placeholder="Marke oder Modell …" autocomplete="off">
-          </div>
-
-          <div class="filter-group">
-            <label class="fg-title" for="f-brand">Marke</label>
-            <select class="select-input" id="f-brand">
-              <option value="">Alle Marken</option>
-            </select>
-          </div>
-
-          <div class="filter-group">
-            <span class="fg-title">Karosserieform</span>
-            <div class="chip-grid" id="f-body-chips" role="group" aria-label="Karosserieform"></div>
-          </div>
-
-          <div class="filter-group">
-            <span class="fg-title">Antrieb</span>
-            <div class="seg-bar" id="f-drive-bar" role="group" aria-label="Antrieb">
-              <button type="button" class="seg-btn active" data-drive="" aria-pressed="true">Alle</button>
-              <button type="button" class="seg-btn" data-drive="FWD" aria-pressed="false">FWD</button>
-              <button type="button" class="seg-btn" data-drive="RWD" aria-pressed="false">RWD</button>
-              <button type="button" class="seg-btn" data-drive="AWD" aria-pressed="false">AWD</button>
-            </div>
-          </div>
-
-          <div class="filter-group slider-field">
-            <label for="f-min-range">
-              <span>Min. Reale Reichweite</span>
-              <output id="f-min-range-out" class="tabular">0 km</output>
-            </label>
-            <input type="range" id="f-min-range" min="0" max="550" step="25" value="0">
-          </div>
-
-          <div class="filter-group slider-field">
-            <label for="f-min-dc">
-              <span>Min. DC-Schnellladen</span>
-              <output id="f-min-dc-out" class="tabular">0 kW</output>
-            </label>
-            <input type="range" id="f-min-dc" min="0" max="300" step="25" value="0">
-          </div>
-
-          <div class="filter-group slider-field">
-            <label for="f-min-bat">
-              <span>Min. Akku netto</span>
-              <output id="f-min-bat-out" class="tabular">0 kWh</output>
-            </label>
-            <input type="range" id="f-min-bat" min="0" max="110" step="5" value="0">
-          </div>
-        </aside>
-
-        <div>
-          <div class="catalog-toolbar">
-            <div class="result-count tabular" id="catalog-count" aria-live="polite">0 Fahrzeugvarianten</div>
-            <div class="sort-wrap">
-              <label for="f-sort">Sortieren:</label>
-              <select class="select-input" id="f-sort">
-                ${sortOptions}
-              </select>
-            </div>
-          </div>
-
-          <div class="catalog-list" id="catalog-list"></div>
-          <nav class="pagination" id="catalog-pagination" aria-label="Seitennavigation"></nav>
-        </div>
+      <div class="catalog-table-wrap" id="catalog-table-wrap">
+        <table class="catalog-table">
+          <thead>
+            <tr>
+              <th scope="col">Modell</th>
+              <th scope="col">Reale Reichweite</th>
+              <th scope="col">Akku &amp; Verbrauch</th>
+              <th scope="col">DC-Laden</th>
+              <th scope="col" class="catalog-action-col">Vergleich</th>
+            </tr>
+          </thead>
+          <tbody id="catalog-tbody"></tbody>
+        </table>
       </div>
+
+      <div class="catalog-empty" id="catalog-empty" hidden>
+        <p>Keine Fahrzeugvariante passt zu den aktuellen Filtern.</p>
+        <button type="button" class="subtle-btn" id="empty-reset">Filter zurücksetzen</button>
+      </div>
+
+      <nav class="pagination" id="catalog-pagination" aria-label="Seitennavigation"></nav>
     </div>
   `;
 }
 
 /**
- * Optional extension hook for Ticket #8 (e.g. rendering a "+ Vergleichen" button
- * into each catalog card's action column without duplicating catalog markup).
+ * Extension hook for rendering the "+ Vergleichen" / "Im Vergleich" toggle
+ * in each catalog row's action cell.
  */
 let cardActionRenderer = null;
 
@@ -165,23 +132,20 @@ export function initCatalog({ getAppContext, onRender, onViewChange }) {
   let facetsVehicleCount = -1;
 
   const els = {
-    condSummary: root.querySelector("#cat-cond-summary"),
-    quickWeather: root.querySelector("#cat-quick-weather"),
-    presets: root.querySelector("#catalog-presets"),
+    condInline: root.querySelector("#cat-cond-inline"),
+    selCount: root.querySelector("#cat-sel-count"),
+    toMapBtn: root.querySelector("#cat-to-map"),
     resetBtn: root.querySelector("#btn-reset-filters"),
+    emptyResetBtn: root.querySelector("#empty-reset"),
     search: root.querySelector("#f-search"),
     brand: root.querySelector("#f-brand"),
-    bodyChips: root.querySelector("#f-body-chips"),
+    body: root.querySelector("#f-body"),
     driveBar: root.querySelector("#f-drive-bar"),
-    minRange: root.querySelector("#f-min-range"),
-    minRangeOut: root.querySelector("#f-min-range-out"),
-    minDc: root.querySelector("#f-min-dc"),
-    minDcOut: root.querySelector("#f-min-dc-out"),
-    minBat: root.querySelector("#f-min-bat"),
-    minBatOut: root.querySelector("#f-min-bat-out"),
-    count: root.querySelector("#catalog-count"),
     sort: root.querySelector("#f-sort"),
-    list: root.querySelector("#catalog-list"),
+    count: root.querySelector("#catalog-count"),
+    tableWrap: root.querySelector("#catalog-table-wrap"),
+    tbody: root.querySelector("#catalog-tbody"),
+    empty: root.querySelector("#catalog-empty"),
     pagination: root.querySelector("#catalog-pagination"),
   };
 
@@ -198,75 +162,56 @@ export function initCatalog({ getAppContext, onRender, onViewChange }) {
         .join("");
     els.brand.value = currentBrand;
 
+    const currentBody = filters.bodyStyles.size === 1 ? [...filters.bodyStyles][0] : "";
     const bodyCounts = getBodyStyleCounts(vehicles);
-    els.bodyChips.innerHTML = bodyCounts
-      .map(({ name, count }) => {
-        const active = filters.bodyStyles.has(name);
-        return `<button type="button" class="chip${active ? " active" : ""}" data-body="${esc(name)}" aria-pressed="${active ? "true" : "false"}">${esc(name)} (${count})</button>`;
-      })
-      .join("");
+    els.body.innerHTML =
+      '<option value="">Alle Karosserien</option>' +
+      bodyCounts
+        .map(({ name, count }) => `<option value="${esc(name)}">${esc(name)} (${count})</option>`)
+        .join("");
+    els.body.value = currentBody;
   }
 
-  function renderBanner(ctx) {
-    if (els.condSummary) {
-      els.condSummary.textContent = formatConditionsSummary(ctx.state);
+  function renderHeaderMeta(ctx) {
+    if (els.condInline) {
+      els.condInline.textContent = formatConditionsSummary(ctx.state);
     }
-    els.quickWeather?.querySelectorAll("[data-scenario]").forEach((btn) => {
-      const active = btn.dataset.scenario === ctx.state.weatherScenario;
-      btn.classList.toggle("weather-active", active);
-      btn.setAttribute("aria-pressed", String(active));
-    });
+    if (els.selCount) {
+      const count = Array.isArray(ctx.state.selectedIds) ? ctx.state.selectedIds.length : 0;
+      els.selCount.textContent = String(count);
+    }
   }
 
-  function renderCard(entry, ctx) {
-    const { vehicle: v, metrics, winterMetrics, chargeMin } = entry;
+  function renderRow(entry, ctx) {
+    const { vehicle: v, metrics, chargeMin } = entry;
     const inCompare = Array.isArray(ctx.state.selectedIds) && ctx.state.selectedIds.includes(v.id);
-    const psVal = kwToPs(v.powerKw);
-    const ps = psVal ? `${fmt0.format(psVal)} PS` : "";
-    const extraActionHtml = cardActionRenderer ? cardActionRenderer(v, ctx) : "";
+    const metaParts = [v.bodyStyle, v.drivetrain, v.years].filter(Boolean).map(esc).join(" · ");
+    const dcHtml = v.dcMaxKw
+      ? `<div>${fmt0.format(v.dcMaxKw)} kW</div><div class="model-meta">${chargeMin ? `ca. ${chargeMin} Min. (10–80 %)` : "–"}</div>`
+      : "<div>–</div>";
+    const actionHtml = cardActionRenderer ? cardActionRenderer(v, ctx) : "";
 
     return `
-      <article class="cat-card${inCompare ? " in-compare" : ""}" data-vehicle-id="${esc(v.id)}">
-        <div>
-          <div class="cat-make">${esc(v.make)}${v.years ? ` · ${esc(v.years)}` : ""}</div>
-          <div class="cat-title">${esc(v.model)}</div>
-          <div class="cat-tags">
-            <span class="tag">${esc(v.bodyStyle)}</span>
-            ${v.drivetrain ? `<span class="tag">${esc(v.drivetrain)}</span>` : ""}
-            ${ps ? `<span class="tag tabular">${ps}</span>` : ""}
-            ${v.is800v ? '<span class="tag accent">800V</span>' : ""}
-            ${v.heatPump === true ? '<span class="tag accent">Wärmepumpe</span>' : ""}
-          </div>
-        </div>
-
-        <div class="cat-metrics tabular">
-          <div class="cm-box">
-            <div class="cm-label">Reale Reichweite</div>
-            <div class="cm-val hi">${fmt0.format(metrics.range)} km</div>
-            <div class="cm-sub">Winter 0 °C: ${fmt0.format(winterMetrics.range)} km</div>
-          </div>
-          <div class="cm-box">
-            <div class="cm-label">Verbrauch / WLTP</div>
-            <div class="cm-val">${fmt1.format(metrics.realConsumption)} kWh/100 km</div>
-            <div class="cm-sub">${fmt0.format(v.wltpRangeKm)} km WLTP</div>
-          </div>
-          <div class="cm-box">
-            <div class="cm-label">Akku netto</div>
-            <div class="cm-val">${fmt1.format(v.batteryNetKwh)} kWh</div>
-            <div class="cm-sub">AC: ${v.acMaxKw ? `${fmt1.format(v.acMaxKw)} kW` : "k. A."}</div>
-          </div>
-          <div class="cm-box">
-            <div class="cm-label">Schnellladen DC</div>
-            <div class="cm-val">${v.dcMaxKw ? `${fmt0.format(v.dcMaxKw)} kW` : "k. A."}</div>
-            <div class="cm-sub">${chargeMin ? `ca. ${chargeMin} Min. (10–80 %)` : "keine DC-Angabe"}</div>
-          </div>
-        </div>
-
-        <div class="cat-actions" data-card-actions="${esc(v.id)}">
-          <button type="button" class="btn-primary" data-map-id="${esc(v.id)}">Auf Karte zeigen</button>
-          ${extraActionHtml}
-        </div>
-      </article>
+      <tr data-vehicle-id="${esc(v.id)}"${inCompare ? ' class="in-compare"' : ""}>
+        <td>
+          <div class="model-title">${esc(v.make)} ${esc(v.model)}</div>
+          ${metaParts ? `<div class="model-meta">${metaParts}</div>` : ""}
+        </td>
+        <td class="tabular">
+          <div class="model-title">${fmt0.format(metrics.range)} km</div>
+          <div class="model-meta">${fmt0.format(metrics.returnRange)} km Hin &amp; Zurück</div>
+        </td>
+        <td class="tabular">
+          <div>${fmt1.format(v.batteryNetKwh)} kWh netto</div>
+          <div class="model-meta">${fmt1.format(metrics.realConsumption)} kWh/100 km real</div>
+        </td>
+        <td class="tabular">
+          ${dcHtml}
+        </td>
+        <td class="catalog-action-cell">
+          ${actionHtml}
+        </td>
+      </tr>
     `;
   }
 
@@ -299,24 +244,28 @@ export function initCatalog({ getAppContext, onRender, onViewChange }) {
 
   function render(ctx = getAppContext()) {
     populateFacets(ctx.vehicles);
-    renderBanner(ctx);
+    renderHeaderMeta(ctx);
 
     const conditions = ctx.getConditions();
     const filtered = filterAndSortCatalog(ctx.vehicles, conditions, filters);
     const paged = paginateItems(filtered, filters.page, PER_PAGE);
     filters.page = paged.page;
 
-    els.count.textContent = `${fmt0.format(paged.totalItems)} von ${fmt0.format(ctx.vehicles.length)} Fahrzeugvarianten`;
+    els.count.textContent =
+      paged.totalItems === ctx.vehicles.length
+        ? `${fmt0.format(paged.totalItems)} Fahrzeugvarianten`
+        : `${fmt0.format(paged.totalItems)} von ${fmt0.format(ctx.vehicles.length)} Fahrzeugvarianten`;
+
+    els.resetBtn.hidden = !hasActiveFilters(filters);
 
     if (paged.items.length === 0) {
-      els.list.innerHTML = `
-        <div class="insight-card catalog-empty">
-          <p>Keine Fahrzeugvariante passt zu den aktuellen Filtern.</p>
-          <button type="button" class="btn-outline" id="empty-reset">Filter zurücksetzen</button>
-        </div>
-      `;
+      els.tableWrap.hidden = true;
+      els.empty.hidden = false;
+      els.tbody.innerHTML = "";
     } else {
-      els.list.innerHTML = paged.items.map((entry) => renderCard(entry, ctx)).join("");
+      els.tableWrap.hidden = false;
+      els.empty.hidden = true;
+      els.tbody.innerHTML = paged.items.map((entry) => renderRow(entry, ctx)).join("");
     }
 
     renderPagination(paged.page, paged.totalPages);
@@ -336,50 +285,21 @@ export function initCatalog({ getAppContext, onRender, onViewChange }) {
 
     els.search.value = "";
     els.brand.value = "";
-    els.minRange.value = "0";
-    els.minRangeOut.textContent = "0 km";
-    els.minDc.value = "0";
-    els.minDcOut.textContent = "0 kW";
-    els.minBat.value = "0";
-    els.minBatOut.textContent = "0 kWh";
+    els.body.value = "";
     els.sort.value = DEFAULT_CATALOG_FILTERS.sort;
 
-    els.bodyChips.querySelectorAll(".chip").forEach((chip) => {
-      chip.classList.remove("active");
-      chip.setAttribute("aria-pressed", "false");
-    });
     els.driveBar.querySelectorAll(".seg-btn").forEach((btn) => {
       const active = btn.dataset.drive === "";
       btn.classList.toggle("active", active);
       btn.setAttribute("aria-pressed", String(active));
-    });
-    els.presets.querySelectorAll(".chip").forEach((chip) => {
-      const active = chip.dataset.cpreset === "all";
-      chip.classList.toggle("active", active);
-      chip.setAttribute("aria-pressed", String(active));
     });
 
     render();
   }
 
   // Event wiring
-  els.quickWeather.addEventListener("click", (e) => {
-    const btn = e.target.closest("[data-scenario]");
-    if (!btn) return;
-    getAppContext().applyWeatherScenario(btn.dataset.scenario);
-  });
-
-  els.presets.addEventListener("click", (e) => {
-    const btn = e.target.closest("[data-cpreset]");
-    if (!btn) return;
-    filters.preset = btn.dataset.cpreset;
-    filters.page = 1;
-    els.presets.querySelectorAll(".chip").forEach((chip) => {
-      const active = chip === btn;
-      chip.classList.toggle("active", active);
-      chip.setAttribute("aria-pressed", String(active));
-    });
-    render();
+  els.toMapBtn.addEventListener("click", () => {
+    getAppContext().switchView("map", true);
   });
 
   els.search.addEventListener("input", (e) => {
@@ -394,18 +314,10 @@ export function initCatalog({ getAppContext, onRender, onViewChange }) {
     render();
   });
 
-  els.bodyChips.addEventListener("click", (e) => {
-    const btn = e.target.closest("[data-body]");
-    if (!btn) return;
-    const style = btn.dataset.body;
-    if (filters.bodyStyles.has(style)) {
-      filters.bodyStyles.delete(style);
-      btn.classList.remove("active");
-      btn.setAttribute("aria-pressed", "false");
-    } else {
-      filters.bodyStyles.add(style);
-      btn.classList.add("active");
-      btn.setAttribute("aria-pressed", "true");
+  els.body.addEventListener("change", (e) => {
+    filters.bodyStyles.clear();
+    if (e.target.value) {
+      filters.bodyStyles.add(e.target.value);
     }
     filters.page = 1;
     render();
@@ -424,27 +336,6 @@ export function initCatalog({ getAppContext, onRender, onViewChange }) {
     render();
   });
 
-  els.minRange.addEventListener("input", (e) => {
-    filters.minRange = Number(e.target.value);
-    els.minRangeOut.textContent = `${filters.minRange} km`;
-    filters.page = 1;
-    render();
-  });
-
-  els.minDc.addEventListener("input", (e) => {
-    filters.minDc = Number(e.target.value);
-    els.minDcOut.textContent = `${filters.minDc} kW`;
-    filters.page = 1;
-    render();
-  });
-
-  els.minBat.addEventListener("input", (e) => {
-    filters.minBat = Number(e.target.value);
-    els.minBatOut.textContent = `${filters.minBat} kWh`;
-    filters.page = 1;
-    render();
-  });
-
   els.sort.addEventListener("change", (e) => {
     filters.sort = e.target.value;
     filters.page = 1;
@@ -452,21 +343,7 @@ export function initCatalog({ getAppContext, onRender, onViewChange }) {
   });
 
   els.resetBtn.addEventListener("click", resetFilters);
-
-  els.list.addEventListener("click", (e) => {
-    const emptyReset = e.target.closest("#empty-reset");
-    if (emptyReset) {
-      resetFilters();
-      return;
-    }
-
-    const mapBtn = e.target.closest("[data-map-id]");
-    if (mapBtn) {
-      const ctx = getAppContext();
-      ctx.selectVehicle(mapBtn.dataset.mapId, { fitMap: true });
-      ctx.switchView("map", true);
-    }
-  });
+  els.emptyResetBtn.addEventListener("click", resetFilters);
 
   els.pagination.addEventListener("click", (e) => {
     const btn = e.target.closest("[data-page]");
@@ -482,7 +359,7 @@ export function initCatalog({ getAppContext, onRender, onViewChange }) {
       render(ctx);
     } else {
       populateFacets(ctx.vehicles);
-      renderBanner(ctx);
+      renderHeaderMeta(ctx);
     }
   });
 

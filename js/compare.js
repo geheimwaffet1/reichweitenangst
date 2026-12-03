@@ -22,8 +22,8 @@ function buildModalMarkup() {
     <div class="modal" role="document">
       <div class="modal-head">
         <div>
-          <h2 id="cmp-modal-title">Kennzahlen-Vergleich</h2>
-          <p class="fine-note cmp-modal-sub" id="cmp-modal-sub"></p>
+          <h2 id="cmp-modal-title">Kennzahlen im Vergleich</h2>
+          <p class="cmp-modal-sub tabular" id="cmp-modal-sub"></p>
         </div>
         <button type="button" class="icon-btn" id="close-compare-modal" aria-label="Vergleich schließen">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
@@ -43,17 +43,17 @@ export function initCompare({ getAppContext, onRender }) {
 
   let lastFocusedBeforeModal = null;
 
-  // Register "+ Vergleichen" / "✓ Im Vergleich" action on catalog cards
+  // Register "+ Vergleichen" / "Im Vergleich" toggle action on catalog rows
   registerCatalogCardAction((vehicle, ctx) => {
     const inCompare =
       Array.isArray(ctx.state.selectedIds) && ctx.state.selectedIds.includes(vehicle.id);
     return `
       <button
         type="button"
-        class="btn-outline${inCompare ? " active" : ""}"
+        class="subtle-btn${inCompare ? " selected" : ""}"
         data-toggle-compare="${esc(vehicle.id)}"
         aria-pressed="${inCompare ? "true" : "false"}"
-      >${inCompare ? "✓ Im Vergleich" : "+ Vergleichen"}</button>
+      >${inCompare ? "Im Vergleich" : "+ Vergleichen"}</button>
     `;
   });
 
