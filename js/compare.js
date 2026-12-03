@@ -107,7 +107,7 @@ export function initCompare({ getAppContext, onRender }) {
   function renderDock(ctx) {
     if (!dockSlotsEl) return;
     const active = ctx.getActiveEntries();
-    const canRemove = active.length > 1;
+    const canRemove = active.length > 0;
 
     const slotsHtml = Array.from({ length: MAX_COMPARE_VEHICLES }, (_, slotIdx) => {
       const entry = active[slotIdx];
@@ -144,7 +144,10 @@ export function initCompare({ getAppContext, onRender }) {
   function renderModalContent(ctx) {
     if (!modalEl || !modalBodyEl) return;
     const entries = ctx.getActiveEntries();
-    if (entries.length === 0) return;
+    if (entries.length === 0) {
+      closeCompareModal();
+      return;
+    }
 
     const conditions = ctx.getConditions();
     const profileLabel = getProfileLabel(conditions.profile);
@@ -212,6 +215,7 @@ export function initCompare({ getAppContext, onRender }) {
   function openCompareModal() {
     if (!modalEl) return;
     const ctx = getAppContext();
+    if (ctx.getActiveEntries().length === 0) return;
     renderModalContent(ctx);
     lastFocusedBeforeModal = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     modalEl.classList.add("open");

@@ -28,6 +28,15 @@ describe("addVehicleToCompare", () => {
     assert.equal(step3.focusedId, "v-3");
   });
 
+  it("adds a Fahrzeugvariante into an empty Vergleichsliste and sets focusedId to the new entry", () => {
+    const empty = { selectedIds: [], focusedId: null };
+    const res = addVehicleToCompare(empty, "v-1");
+    assert.equal(res.status, "added");
+    assert.deepEqual(res.selectedIds, ["v-1"]);
+    assert.equal(res.focusedId, "v-1");
+    assert.deepEqual(empty.selectedIds, []);
+  });
+
   it("focuses an already-selected Fahrzeugvariante without creating duplicates", () => {
     const state = { selectedIds: ["v-1", "v-2"], focusedId: "v-2" };
     const res = addVehicleToCompare(state, "v-1");
@@ -68,12 +77,19 @@ describe("removeVehicleFromCompare and focusCompareVehicle", () => {
     assert.equal(fallbackFocus.focusedId, "v-1");
   });
 
-  it("enforces at least one active vehicle ('min-one') and reports 'not-found' for unknown IDs", () => {
+  it("removes the last active vehicle to an empty Vergleichsliste and reports 'not-found' for unknown IDs", () => {
     const single = { selectedIds: ["v-1"], focusedId: "v-1" };
-    const blocked = removeVehicleFromCompare(single, "v-1");
-    assert.equal(blocked.status, "min-one");
-    assert.deepEqual(blocked.selectedIds, ["v-1"]);
-    assert.equal(blocked.focusedId, "v-1");
+    const emptied = removeVehicleFromCompare(single, "v-1");
+    assert.equal(emptied.status, "removed");
+    assert.deepEqual(emptied.selectedIds, []);
+    assert.equal(emptied.focusedId, null);
+    // Input state must not be mutated
+    assert.deepEqual(single.selectedIds, ["v-1"]);
+
+    const missingFromEmpty = removeVehicleFromCompare(emptied, "v-1");
+    assert.equal(missingFromEmpty.status, "not-found");
+    assert.deepEqual(missingFromEmpty.selectedIds, []);
+    assert.equal(missingFromEmpty.focusedId, null);
 
     const missing = removeVehicleFromCompare({ selectedIds: ["v-1", "v-2"], focusedId: "v-2" }, "v-99");
     assert.equal(missing.status, "not-found");

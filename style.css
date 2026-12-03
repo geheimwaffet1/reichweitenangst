@@ -2380,6 +2380,93 @@ mark {
   }
 }
 
+/* Empty Vergleichsliste & insights states (#14) */
+.empty-vehicles {
+  padding: 6px 0 2px;
+}
+
+.empty-vehicles p {
+  margin: 0 0 10px;
+  font-size: 0.85rem;
+  color: var(--ink-secondary);
+}
+
+.quick-pick-list {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--border);
+}
+
+.quick-pick-row {
+  width: 100%;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  background: transparent;
+  padding: 9px 6px;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  text-align: left;
+  font-family: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: background-color 140ms var(--ease);
+}
+
+.quick-pick-row:hover {
+  background: var(--surface-subtle);
+}
+
+.quick-pick-row strong {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.quick-pick-row span {
+  color: var(--ink-muted);
+}
+
+.empty-insights {
+  padding: 18px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.empty-insights p {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--ink-secondary);
+}
+
+.btn-empty-pick {
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--emerald);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  padding: 8px 14px;
+  cursor: pointer;
+  transition: background-color 140ms var(--ease);
+}
+
+.btn-empty-pick:hover {
+  background: var(--emerald-dark);
+}
+
+.legend-empty {
+  font-size: 0.82rem;
+  color: var(--ink-muted);
+  padding: 2px 0;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
