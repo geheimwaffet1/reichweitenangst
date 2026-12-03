@@ -43,17 +43,17 @@ export function initCompare({ getAppContext, onRender }) {
 
   let lastFocusedBeforeModal = null;
 
-  // Register "+ Vergleichen" / "✓ Im Vergleich" action on catalog cards
+  // Register "+ Vergleichen" / "Im Vergleich" toggle action on catalog rows
   registerCatalogCardAction((vehicle, ctx) => {
     const inCompare =
       Array.isArray(ctx.state.selectedIds) && ctx.state.selectedIds.includes(vehicle.id);
     return `
       <button
         type="button"
-        class="btn-outline${inCompare ? " active" : ""}"
+        class="subtle-btn${inCompare ? " selected" : ""}"
         data-toggle-compare="${esc(vehicle.id)}"
         aria-pressed="${inCompare ? "true" : "false"}"
-      >${inCompare ? "✓ Im Vergleich" : "+ Vergleichen"}</button>
+      >${inCompare ? "Im Vergleich" : "+ Vergleichen"}</button>
     `;
   });
 
