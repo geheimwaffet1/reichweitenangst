@@ -3,9 +3,27 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#047857">
   <title>Reichweitenangst – Interaktive E-Auto Reichweiten-Karte</title>
   <meta name="description" content="Wie weit kommt dein E-Auto wirklich? Interaktive Reichweiten-Karte mit realen Wetterszenarien, Fahrprofilen und Fahrzeugkatalog für Deutschland.">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <link rel="canonical" href="https://reichweitenangst.app/">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="de_DE">
+  <meta property="og:site_name" content="Reichweitenangst">
+  <meta property="og:title" content="Reichweitenangst – Interaktive E-Auto Reichweiten-Karte">
+  <meta property="og:description" content="Wie weit kommt dein E-Auto wirklich? Interaktive Reichweiten-Karte mit realen Wetterszenarien, Fahrprofilen und Fahrzeugkatalog für Deutschland.">
+  <meta property="og:url" content="https://reichweitenangst.app/">
+  <meta property="og:image" content="https://reichweitenangst.app/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Reichweitenangst – Interaktive Reichweiten-Karte zur Berechnung der Realen Reichweite von Elektroautos">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Reichweitenangst – Interaktive E-Auto Reichweiten-Karte">
+  <meta name="twitter:description" content="Wie weit kommt dein E-Auto wirklich? Interaktive Reichweiten-Karte mit realen Wetterszenarien, Fahrprofilen und Fahrzeugkatalog für Deutschland.">
+  <meta name="twitter:image" content="https://reichweitenangst.app/assets/og-image.png">
+  <link rel="preconnect" href="https://tile.openstreetmap.org">
+  <link rel="preconnect" href="https://api.open-meteo.com" crossorigin>
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
   <link rel="stylesheet" href="style.css">
   <script type="application/ld+json">
@@ -444,7 +462,7 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="vendor/leaflet/leaflet.js"></script>
+  <script defer src="vendor/leaflet/leaflet.js"></script>
   <script type="module" src="js/app.js"></script>
 </body>
 </html>
