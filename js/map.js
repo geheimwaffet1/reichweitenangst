@@ -24,6 +24,9 @@ export function createRangeMap(
       renderRanges() {},
       renderCityMarkers() {},
       panTo() {},
+      zoomIn() {},
+      zoomOut() {},
+      fitRanges() {},
       invalidateSize() {},
     };
   }
@@ -33,8 +36,6 @@ export function createRangeMap(
     scrollWheelZoom: true,
   }).setView([start.lat, start.lng], 7);
 
-  L.control.zoom({ position: "bottomright" }).addTo(map);
-
   L.tileLayer(OSM_TILE_CONFIG.url, {
     maxZoom: 19,
     attribution: OSM_TILE_CONFIG.attribution,
@@ -43,11 +44,14 @@ export function createRangeMap(
   const circlesLayer = L.layerGroup().addTo(map);
   const citiesLayer = L.layerGroup().addTo(map);
 
+  let lastCenter = { lat: start.lat, lng: start.lng };
+  let lastLargestCircle = null;
+
   const startIcon = L.divIcon({
     className: "",
     html: '<div class="start-pin"></div>',
-    iconSize: [18, 18],
-    iconAnchor: [9, 9],
+    iconSize: [16, 16],
+    iconAnchor: [8, 8],
   });
   const startMarker = L.marker([start.lat, start.lng], {
     icon: startIcon,
@@ -62,11 +66,24 @@ export function createRangeMap(
 
   function setStartPoint(point) {
     if (!point) return;
+    lastCenter = { lat: point.lat, lng: point.lng };
     startMarker.setLatLng([point.lat, point.lng]);
+  }
+
+  function fitRanges() {
+    if (lastLargestCircle) {
+      map.fitBounds(lastLargestCircle.getBounds(), { padding: [36, 36], maxZoom: 9 });
+    } else if (lastCenter) {
+      map.setView([lastCenter.lat, lastCenter.lng], 7, { animate: true });
+    }
   }
 
   function renderRanges({ start: center, entries = [], ringMode = "both", fit = false }) {
     circlesLayer.clearLayers();
+    lastLargestCircle = null;
+    if (center) {
+      lastCenter = { lat: center.lat, lng: center.lng };
+    }
     if (!center || entries.length === 0) return;
 
     let largestCircle = null;
@@ -111,13 +128,16 @@ export function createRangeMap(
       }
     }
 
+    lastLargestCircle = largestCircle;
+
     if (fit && largestCircle) {
-      map.fitBounds(largestCircle.getBounds(), { padding: [36, 36], maxZoom: 9 });
+      fitRanges();
     }
   }
 
   function renderCityMarkers(cities = []) {
     citiesLayer.clearLayers();
+    if (!Array.isArray(cities) || cities.length === 0) return;
     for (const city of cities) {
       const km = city.roadKm ?? 0;
       const icon = L.divIcon({
@@ -143,6 +163,14 @@ export function createRangeMap(
     map.panTo([lat, lng], { animate: true });
   }
 
+  function zoomIn() {
+    map.zoomIn();
+  }
+
+  function zoomOut() {
+    map.zoomOut();
+  }
+
   function invalidateSize() {
     map.invalidateSize();
   }
@@ -153,6 +181,9 @@ export function createRangeMap(
     renderRanges,
     renderCityMarkers,
     panTo,
+    zoomIn,
+    zoomOut,
+    fitRanges,
     invalidateSize,
   };
 }

@@ -60,7 +60,7 @@ export function calculateReachableCities({
     pickedReturn.push(...extraReturn);
   }
 
-  const highlighted = [...pickedFar, ...pickedReturn];
+  const highlighted = [...pickedReturn, ...pickedFar];
 
   const markerCap = Math.max(0, maxMapMarkers);
   const mapMarkers = [];

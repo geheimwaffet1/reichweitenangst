@@ -7,12 +7,16 @@ import {
   WEATHER_SCENARIOS,
   PROFILE_FACTORS,
   getProfileLabel,
+  formatWeatherStatus,
+  formatHeaderConditions,
+  formatConditionsSummary,
   estimateChargeMinutes,
   matchesVehicleQuery,
   temperatureFactor,
   calculateMetrics,
   parseVehicles,
   pickDefaultVehicle,
+  getQuickStartVehicles,
   createCustomVehicle,
   haversineKm,
   findNearestCity,
@@ -41,6 +45,55 @@ describe("domain constants and temperatureFactor", () => {
     assert.equal(getProfileLabel(1.3), "Autobahn 120 km/h");
     assert.equal(getProfileLabel(1.6), "Autobahn 150 km/h");
     assert.equal(getProfileLabel(9.9), "Autobahn");
+  });
+
+  it("formats weather status, header conditions, and catalog condition summaries from WEATHER_SCENARIOS", () => {
+    assert.equal(formatWeatherStatus("live", 14), "Aktuell, 14 °C");
+    assert.equal(formatWeatherStatus("winter", 0), "Winter, 0 °C");
+    assert.equal(formatWeatherStatus("custom", 7), "Manuell, 7 °C");
+
+    assert.equal(
+      formatHeaderConditions({ profile: 1.3, temp: 14, rain: false, soc: 100 }),
+      "Autobahn 120 km/h · 14 °C · 100 %"
+    );
+    assert.equal(
+      formatHeaderConditions({ profile: 1.6, temp: 0, rain: true, soc: 80 }),
+      "Autobahn 150 km/h · 0 °C · Regen · 80 %"
+    );
+
+    assert.equal(
+      formatConditionsSummary({
+        profile: 1.3,
+        weatherScenario: "live",
+        temp: 14,
+        rain: false,
+        soc: 100,
+        reserve: true,
+      }),
+      "Autobahn 120 km/h, Aktuell 14 °C, 100 % Ladestand (inkl. 10 % Reserve)"
+    );
+    assert.equal(
+      formatConditionsSummary({
+        profile: 1.0,
+        weatherScenario: "winter",
+        temp: 0,
+        rain: true,
+        soc: 80,
+        reserve: false,
+      }),
+      "Stadt, Winter 0 °C, Regen/Gegenwind, 80 % Ladestand (ohne Reserve)"
+    );
+    assert.equal(
+      formatConditionsSummary({
+        profile: 1.1,
+        weatherScenario: "custom",
+        temp: 5,
+        rain: false,
+        soc: 90,
+        reserve: true,
+      }),
+      "Landstraße, 5 °C, 90 % Ladestand (inkl. 10 % Reserve)"
+    );
   });
 
   it("estimates 10-80% DC charge duration via estimateChargeMinutes", () => {
@@ -210,6 +263,39 @@ describe("parseVehicles and pickDefaultVehicle", () => {
     assert.equal(pickDefaultVehicle(withoutVw).make, "Audi");
 
     assert.equal(pickDefaultVehicle([]), null);
+  });
+
+  it("picks curated quick-start vehicles with deduplicated fallback entries", () => {
+    const vehicles = [
+      { id: "v-1", make: "Audi", model: "Q6 e-tron", bodyStyle: "SUV" },
+      { id: "v-2", make: "Volkswagen", model: "ID.3 PRO S", bodyStyle: "Kompakt" },
+      { id: "v-3", make: "Tesla", model: "Model Y Long Range", bodyStyle: "SUV" },
+      { id: "v-4", make: "Fiat", model: "500e", bodyStyle: "Kleinwagen" },
+    ];
+    assert.deepEqual(
+      getQuickStartVehicles(vehicles).map(({ vehicle, tag }) => [vehicle.id, tag]),
+      [
+        ["v-2", "Kompakt"],
+        ["v-3", "SUV"],
+        ["v-4", "Stadt"],
+      ]
+    );
+
+    const partial = [
+      { id: "v-1", make: "Audi", model: "Q6 e-tron", bodyStyle: "SUV" },
+      { id: "v-2", make: "Volkswagen", model: "ID.3 PRO S", bodyStyle: "Kompakt" },
+      { id: "v-5", make: "Opel", model: "Corsa Electric", bodyStyle: "" },
+    ];
+    assert.deepEqual(
+      getQuickStartVehicles(partial).map(({ vehicle, tag }) => [vehicle.id, tag]),
+      [
+        ["v-2", "Kompakt"],
+        ["v-1", "SUV"],
+        ["v-5", "Beispiel"],
+      ]
+    );
+
+    assert.deepEqual(getQuickStartVehicles([]), []);
   });
 });
 

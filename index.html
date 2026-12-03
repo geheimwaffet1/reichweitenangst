@@ -14,26 +14,20 @@
   <header class="site-header">
     <div class="header-inner">
       <a href="#top" class="brand" id="brand-home">
-        <span class="brand-icon" aria-hidden="true">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
         </span>
         Reichweitenangst
       </a>
 
-      <nav class="view-tabs" aria-label="Ansichten">
-        <button type="button" class="view-tab active" data-view="map" aria-pressed="true">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>
-          Reichweiten-Karte
-        </button>
-        <button type="button" class="view-tab" data-view="catalog" aria-pressed="false">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="9" y1="4" x2="9" y2="20"/></svg>
-          Fahrzeugkatalog
-          <span class="count-pill tabular" id="header-count">–</span>
-        </button>
+      <nav class="main-nav" aria-label="Hauptnavigation">
+        <button type="button" class="nav-tab active" data-view="map" aria-current="page">Karte</button>
+        <button type="button" class="nav-tab" data-view="catalog">Fahrzeugkatalog</button>
+        <button type="button" class="nav-tab" data-view="wissen">Fakten &amp; Tipps</button>
       </nav>
 
-      <div class="header-actions">
-        <a href="#wissen" class="nav-link" id="nav-wissen">Fakten &amp; Tipps</a>
+      <div class="header-meta tabular" id="header-conditions">
+        Autobahn 120 km/h · 14 °C · 100 %
       </div>
     </div>
   </header>
@@ -42,192 +36,200 @@
     <!-- ==================== VIEW 1: MAP WORKSPACE ==================== -->
     <section id="view-map" class="view active" aria-label="Reichweiten-Karte">
       <div class="workspace">
-        <aside class="sidebar" aria-label="Fahrzeug- und Szenario-Steuerung">
-          <div class="sidebar-intro">
+        <aside class="sidebar" aria-label="Steuerung und Auswertung">
+          <div class="sidebar-top">
             <h1>Wie weit kommst du wirklich?</h1>
-            <p>Wähle bis zu 3 Fahrzeugvarianten, teste Sommer &amp; Winter und sieh sofort deine reale Reichweite ab deinem Startpunkt.</p>
+            <div class="seg-control" id="sidebar-tabs" role="tablist" aria-label="Seitenleiste">
+              <button type="button" class="seg-btn active" id="tab-plan" data-panel="plan" role="tab" aria-selected="true" aria-controls="panel-plan">Planen</button>
+              <button type="button" class="seg-btn" id="tab-insights" data-panel="insights" role="tab" aria-selected="false" aria-controls="panel-insights">Ziele &amp; Alltag</button>
+            </div>
           </div>
 
-          <!-- Active Vehicle Selection / Search -->
-          <div class="vehicle-section">
-            <div class="section-head">
-              <span class="section-label" id="active-vehicles-label">Aktive Vergleichsliste (max. 3)</span>
-              <div class="section-actions">
-                <button type="button" class="text-btn" id="btn-own-vehicle">+ Eigenes Fahrzeug</button>
-                <button type="button" class="text-btn" id="btn-open-catalog">Katalog →</button>
-              </div>
-            </div>
-
-            <div class="search-wrap">
-              <div class="search-input-box">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-                <input
-                  type="text"
-                  class="search-input"
-                  id="quick-search"
-                  role="combobox"
-                  aria-autocomplete="list"
-                  aria-expanded="false"
-                  aria-controls="quick-results"
-                  placeholder="Fahrzeugvariante suchen &amp; hinzufügen (z. B. ID.3, Model Y, Ioniq 5) …"
-                  autocomplete="off"
-                  aria-label="Fahrzeugvariante suchen und zur Vergleichsliste hinzufügen"
-                >
-              </div>
-              <div class="autocomplete-list" id="quick-results" role="listbox" aria-label="Suchvorschläge Fahrzeugvarianten"></div>
-            </div>
-
-            <div class="active-vehicles" id="active-vehicles" aria-live="polite"></div>
-            <div id="compare-delta-slot" class="compare-delta-slot" aria-live="polite"></div>
-          </div>
-
-          <!-- Weather Scenario & Driving Profile -->
-          <div class="control-block">
-            <div>
-              <div class="section-head section-head-tight">
-                <span class="section-label">Wetterszenario</span>
-                <span class="fine-note weather-status" id="live-weather-status" aria-live="polite">Lade Wetter …</span>
-              </div>
-              <div class="chip-grid" id="weather-scenarios" role="group" aria-label="Wetterszenario">
-                <button type="button" class="chip weather-active" data-scenario="live" aria-pressed="true">Aktuell</button>
-                <button type="button" class="chip" data-scenario="mild" aria-pressed="false">Mild 18 °C</button>
-                <button type="button" class="chip" data-scenario="summer" aria-pressed="false">Sommer 32 °C</button>
-                <button type="button" class="chip" data-scenario="winter" aria-pressed="false">Winter 0 °C</button>
-                <button type="button" class="chip" data-scenario="frost" aria-pressed="false">Frost -10 °C</button>
-              </div>
-            </div>
-
-            <div class="toggle-row">
-              <label for="rain-toggle">Regen / Gegenwind (+8 % Verbrauch)</label>
-              <label class="switch">
-                <input type="checkbox" id="rain-toggle">
-                <span class="switch-track"></span>
-              </label>
-            </div>
-
-            <div>
-              <div class="section-head section-head-tight">
-                <span class="section-label">Fahrprofil</span>
-              </div>
-              <div class="seg-bar" id="profile-bar" role="group" aria-label="Fahrprofil">
-                <button type="button" class="seg-btn" data-profile="1.0" aria-pressed="false">Stadt</button>
-                <button type="button" class="seg-btn" data-profile="1.1" aria-pressed="false">Landstraße</button>
-                <button type="button" class="seg-btn active" data-profile="1.3" aria-pressed="true">Autobahn 120</button>
-                <button type="button" class="seg-btn" data-profile="1.6" aria-pressed="false">Autobahn 150</button>
-              </div>
-            </div>
-
-            <details class="fine-tune" id="fine-tune">
-              <summary>
-                <span>Feineinstellungen (Ladestand, Reserve, Temperatur)</span>
-                <span class="tabular fine-summary" id="fine-summary">100 % · 10 % Res. · 14 °C</span>
-              </summary>
-              <div class="fine-tune-body">
-                <div class="slider-field">
-                  <label for="soc-slider">
-                    <span>Ladestand bei Abfahrt</span>
-                    <output id="soc-out" class="tabular">100 %</output>
-                  </label>
-                  <input type="range" id="soc-slider" min="10" max="100" step="1" value="100">
-                  <div class="mini-pills" role="group" aria-label="Ladestand Schnellauswahl">
-                    <button type="button" class="mini-pill" data-soc="50" aria-pressed="false">50 %</button>
-                    <button type="button" class="mini-pill" data-soc="80" aria-pressed="false">80 % (Alltag)</button>
-                    <button type="button" class="mini-pill active" data-soc="100" aria-pressed="true">100 % (Reise)</button>
-                  </div>
+          <!-- Sidebar Tab 1: Planen -->
+          <div class="sidebar-panel active" id="panel-plan" role="tabpanel" aria-labelledby="tab-plan">
+            <div class="panel-section">
+              <div class="section-row">
+                <h2 class="section-title" id="active-vehicles-label">Vergleichsliste</h2>
+                <div class="section-actions">
+                  <button type="button" class="link-btn" id="btn-own-vehicle">+ Eigenes Fahrzeug</button>
+                  <button type="button" class="link-btn" id="btn-open-catalog">Katalog</button>
                 </div>
+              </div>
 
-                <div class="slider-field">
-                  <label for="temp-slider">
-                    <span>Außentemperatur manuell</span>
-                    <output id="temp-out" class="tabular">14 °C</output>
-                  </label>
-                  <input type="range" id="temp-slider" min="-20" max="40" step="1" value="14">
+              <div class="vehicle-list" id="active-vehicles" aria-live="polite"></div>
+
+              <div class="search-wrap">
+                <div class="search-input-box">
+                  <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                  <input
+                    type="text"
+                    class="search-input"
+                    id="quick-search"
+                    role="combobox"
+                    aria-autocomplete="list"
+                    aria-expanded="false"
+                    aria-controls="quick-results"
+                    placeholder="Fahrzeugvariante hinzufügen (z. B. ID.3, Model Y, Ioniq 5)"
+                    autocomplete="off"
+                    aria-label="Fahrzeugvariante suchen und zur Vergleichsliste hinzufügen"
+                  >
                 </div>
+                <div class="autocomplete-list" id="quick-results" role="listbox" aria-label="Suchvorschläge Fahrzeugvarianten"></div>
+              </div>
 
-                <div class="toggle-row">
-                  <label for="reserve-toggle">10 % Sicherheitsreserve einplanen</label>
-                  <label class="switch">
-                    <input type="checkbox" id="reserve-toggle" checked>
-                    <span class="switch-track"></span>
-                  </label>
+              <div id="compare-delta-slot" class="compare-delta-slot" aria-live="polite"></div>
+            </div>
+
+            <div class="panel-section">
+              <div class="control-group">
+                <div class="control-label-row">
+                  <span>Fahrprofil</span>
+                  <span id="profile-summary">Autobahn 120 km/h</span>
                 </div>
+                <div class="seg-control" id="profile-bar" role="group" aria-label="Fahrprofil">
+                  <button type="button" class="seg-btn" data-profile="1.0" aria-pressed="false">Stadt</button>
+                  <button type="button" class="seg-btn" data-profile="1.1" aria-pressed="false">Land</button>
+                  <button type="button" class="seg-btn active" data-profile="1.3" aria-pressed="true">120 km/h</button>
+                  <button type="button" class="seg-btn" data-profile="1.6" aria-pressed="false">150 km/h</button>
+                </div>
+              </div>
 
-                <div id="own-vehicle-sliders" class="own-vehicle-sliders" hidden>
+              <div class="control-group">
+                <div class="control-label-row">
+                  <span>Wetterszenario</span>
+                  <span class="tabular" id="live-weather-status" aria-live="polite">Aktuell, 14 °C</span>
+                </div>
+                <div class="seg-control" id="weather-scenarios" role="group" aria-label="Wetterszenario">
+                  <button type="button" class="seg-btn active" data-scenario="live" aria-pressed="true">Aktuell</button>
+                  <button type="button" class="seg-btn" data-scenario="mild" aria-pressed="false">18 °C</button>
+                  <button type="button" class="seg-btn" data-scenario="summer" aria-pressed="false">32 °C</button>
+                  <button type="button" class="seg-btn" data-scenario="winter" aria-pressed="false">0 °C</button>
+                  <button type="button" class="seg-btn" data-scenario="frost" aria-pressed="false">-10 °C</button>
+                </div>
+              </div>
+
+              <div class="toggle-row">
+                <label for="rain-toggle">Regen und Gegenwind (+8 % Verbrauch)</label>
+                <label class="switch">
+                  <input type="checkbox" id="rain-toggle">
+                  <span class="switch-track"></span>
+                </label>
+              </div>
+
+              <details class="fine-tune" id="fine-tune">
+                <summary>
+                  <span>Feineinstellungen</span>
+                  <span class="tabular section-note" id="fine-summary">100 % Akku · 10 % Reserve</span>
+                </summary>
+                <div class="fine-tune-body">
                   <div class="slider-field">
-                    <label for="custom-bat">
-                      <span>Eigenes Fahrzeug – Akku netto</span>
-                      <output id="custom-bat-out" class="tabular">65,0 kWh</output>
+                    <label for="soc-slider">
+                      <span>Ladestand bei Abfahrt</span>
+                      <output id="soc-out" class="tabular">100 %</output>
                     </label>
-                    <input type="range" id="custom-bat" min="18" max="130" step="0.5" value="65">
+                    <input type="range" id="soc-slider" min="10" max="100" step="1" value="100">
                   </div>
+
                   <div class="slider-field">
-                    <label for="custom-cons">
-                      <span>Eigenes Fahrzeug – WLTP-Verbrauch</span>
-                      <output id="custom-cons-out" class="tabular">15,5 kWh/100 km</output>
+                    <label for="temp-slider">
+                      <span>Außentemperatur manuell</span>
+                      <output id="temp-out" class="tabular">14 °C</output>
                     </label>
-                    <input type="range" id="custom-cons" min="10" max="28" step="0.1" value="15.5">
+                    <input type="range" id="temp-slider" min="-20" max="40" step="1" value="14">
+                  </div>
+
+                  <div class="toggle-row">
+                    <label for="reserve-toggle">10 % Sicherheitsreserve einplanen</label>
+                    <label class="switch">
+                      <input type="checkbox" id="reserve-toggle" checked>
+                      <span class="switch-track"></span>
+                    </label>
+                  </div>
+
+                  <div id="own-vehicle-sliders" class="own-vehicle-sliders" hidden>
+                    <div class="slider-field">
+                      <label for="custom-bat">
+                        <span>Eigenes Fahrzeug – Akku netto</span>
+                        <output id="custom-bat-out" class="tabular">65,0 kWh</output>
+                      </label>
+                      <input type="range" id="custom-bat" min="18" max="130" step="0.5" value="65">
+                    </div>
+                    <div class="slider-field">
+                      <label for="custom-cons">
+                        <span>Eigenes Fahrzeug – WLTP-Verbrauch</span>
+                        <output id="custom-cons-out" class="tabular">15,5 kWh/100 km</output>
+                      </label>
+                      <input type="range" id="custom-cons" min="10" max="28" step="0.1" value="15.5">
+                    </div>
                   </div>
                 </div>
-              </div>
-            </details>
+              </details>
+            </div>
           </div>
 
-          <!-- Mount container for Ticket #6: Erreichbare Ziele, Alltags-Check, Schnelllade-Kontext -->
-          <div class="insight-stack" id="insights-stack"></div>
+          <!-- Sidebar Tab 2: Ziele & Alltag -->
+          <div class="sidebar-panel" id="panel-insights" role="tabpanel" aria-labelledby="tab-insights">
+            <div class="insight-stack" id="insights-stack"></div>
+          </div>
         </aside>
 
-        <div class="map-stage">
-          <div class="map-overlay-top">
-            <div class="start-control">
-              <div class="start-input-wrap">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-                <input
-                  type="text"
-                  class="start-input"
-                  id="city-search"
-                  role="combobox"
-                  aria-autocomplete="list"
-                  aria-expanded="false"
-                  aria-controls="city-results"
-                  value="Frankfurt am Main"
-                  placeholder="Startpunkt suchen (Stadt in DACH) …"
-                  autocomplete="off"
-                  aria-label="Startpunkt suchen"
-                >
-              </div>
-              <button type="button" class="btn-ghost" id="btn-locate" title="Aktuellen Startpunkt per GPS ermitteln" aria-label="Aktuellen Startpunkt per GPS ermitteln">
+        <div class="map-stage" id="map-stage">
+          <div class="map-top-bar">
+            <div class="start-bar">
+              <svg class="start-pin-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+              <input
+                type="text"
+                class="start-input"
+                id="city-search"
+                role="combobox"
+                aria-autocomplete="list"
+                aria-expanded="false"
+                aria-controls="city-results"
+                value="Frankfurt am Main"
+                placeholder="Startpunkt suchen (Stadt in DACH) …"
+                autocomplete="off"
+                aria-label="Startpunkt suchen"
+              >
+              <button type="button" class="gps-btn" id="btn-locate" title="Aktuellen Startpunkt per GPS ermitteln" aria-label="Aktuellen Startpunkt per GPS ermitteln">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/></svg>
                 GPS
               </button>
               <div class="autocomplete-list" id="city-results" role="listbox" aria-label="Städtevorschläge"></div>
             </div>
+
+            <div class="ring-control-wrap">
+              <div class="seg-control" id="ring-toggle" role="group" aria-label="Reichweitenringe">
+                <button type="button" class="seg-btn active" data-ring="both" aria-pressed="true">Beide</button>
+                <button type="button" class="seg-btn" data-ring="oneway" aria-pressed="false">Einfach</button>
+                <button type="button" class="seg-btn" data-ring="return" aria-pressed="false">Hin &amp; Zurück</button>
+              </div>
+            </div>
           </div>
 
           <div id="map" role="region" aria-label="Interaktive Reichweiten-Karte"></div>
 
-          <div class="map-overlay-bottom">
-            <div class="map-legend-card">
-              <div class="ring-toggle" id="ring-toggle" role="group" aria-label="Reichweitenringe">
-                <button type="button" class="ring-btn active" data-ring="both" aria-pressed="true">Beide Ringe</button>
-                <button type="button" class="ring-btn" data-ring="oneway" aria-pressed="false">Einfach</button>
-                <button type="button" class="ring-btn" data-ring="return" aria-pressed="false">Hin &amp; Zurück</button>
-              </div>
-              <div class="legend-rows" id="map-legend-rows"></div>
-              <div class="legend-footnote">
-                <span>Durchgezogen = Einfach · Gestrichelt = Hin &amp; Zurück</span>
-                <span>Umwegfaktor 1,25</span>
-              </div>
-            </div>
+          <div class="map-caption" aria-label="Kartenlegende">
+            <span><i class="line-sample" aria-hidden="true"></i>Einfach</span>
+            <span><i class="line-sample dashed" aria-hidden="true"></i>Hin &amp; Zurück</span>
+            <span class="tabular">Umwegfaktor 1,25</span>
+          </div>
+
+          <div class="map-zoom" role="group" aria-label="Karten-Zoom">
+            <button type="button" class="zoom-btn" id="zoom-in" aria-label="Vergrößern" title="Vergrößern">+</button>
+            <button type="button" class="zoom-btn" id="zoom-out" aria-label="Verkleinern" title="Verkleinern">−</button>
+            <button type="button" class="zoom-btn zoom-btn-fit" id="zoom-fit" aria-label="Ringe einpassen" title="Ringe einpassen">Fit</button>
           </div>
         </div>
       </div>
-
-      <!-- Mount container for Ticket #6: Fakten, Tipps & FAQ -->
-      <section id="wissen" class="editorial" aria-label="Fakten, Tipps und häufige Fragen"></section>
     </section>
 
     <!-- ==================== VIEW 2: VEHICLE CATALOG ==================== -->
     <section id="view-catalog" class="view" aria-label="Fahrzeugkatalog"></section>
+
+    <!-- ==================== VIEW 3: FAKTEN & TIPPS ==================== -->
+    <section id="view-wissen" class="view" aria-label="Fakten und Tipps">
+      <div id="wissen" class="editorial"></div>
+    </section>
   </main>
 
   <footer class="site-footer">

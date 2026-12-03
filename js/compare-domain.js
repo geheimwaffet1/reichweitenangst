@@ -63,14 +63,6 @@ export function removeVehicleFromCompare(state = {}, id) {
     };
   }
 
-  if (current.length <= 1) {
-    return {
-      selectedIds: current,
-      focusedId: current[0] ?? null,
-      status: "min-one",
-    };
-  }
-
   const next = current.filter((item) => item !== id);
   const nextFocus = normalizeFocus(next, currentFocus);
   return {
