@@ -38,7 +38,7 @@
       <div class="workspace">
         <aside class="sidebar" aria-label="Steuerung und Auswertung">
           <div class="sidebar-top">
-            <h1>Wie weit kommst du wirklich?</h1>
+            <h1>Reale E-Auto-Reichweite</h1>
             <div class="seg-control" id="sidebar-tabs" role="tablist" aria-label="Seitenleiste">
               <button type="button" class="seg-btn active" id="tab-plan" data-panel="plan" role="tab" aria-selected="true" aria-controls="panel-plan">Planen</button>
               <button type="button" class="seg-btn" id="tab-insights" data-panel="insights" role="tab" aria-selected="false" aria-controls="panel-insights">Ziele &amp; Alltag</button>
@@ -235,7 +235,107 @@
 
     <!-- ==================== VIEW 3: FAKTEN & TIPPS ==================== -->
     <section id="view-wissen" class="view" aria-label="Fakten und Tipps">
-      <div id="wissen" class="editorial"></div>
+      <div id="wissen" class="editorial">
+        <div class="page-head">
+          <div>
+            <h2>Fakten statt Reichweitenangst</h2>
+            <p>Die Sorge vor dem leeren Akku ist fast immer größer als die Realität. Drei Zahlen und sechs einfache Gewohnheiten nehmen den Druck raus.</p>
+          </div>
+        </div>
+
+        <div class="facts-row">
+          <article class="fact-item">
+            <div class="fact-value tabular">&lt; 40 km</div>
+            <h3>Typische Tagesstrecke</h3>
+            <p>Über 85 % aller Autofahrten in Deutschland sind kürzer als 50 km. Selbst ein kompaktes E-Auto schafft eine ganze Arbeitswoche ohne Zwischenladen.</p>
+          </article>
+          <article class="fact-item">
+            <div class="fact-value tabular">20–30 Min.</div>
+            <h3>Nachladen im Sweet Spot</h3>
+            <p>Zwischen 10 und 80 % laden moderne E-Autos am Schnelllader am zügigsten, etwa so lang wie eine entspannte Pause auf der Langstrecke.</p>
+          </article>
+          <article class="fact-item">
+            <div class="fact-value tabular">20–30 %</div>
+            <h3>Ehrlicher Winter-Puffer</h3>
+            <p>Kälte erhöht den Verbrauch vor allem auf Kurzstrecken. Wer das vorher im Wetterszenario Winter einplant, erlebt auf der Straße keine Überraschung.</p>
+          </article>
+        </div>
+
+        <div class="editorial-split">
+          <div>
+            <h2>Sechs einfache Tipps für entspannte Kilometer</h2>
+            <div class="tips-grid">
+              <article class="tip">
+                <h3>Am Kabel vorkonditionieren</h3>
+                <p>Innenraum und Akku vorheizen, solange das Fahrzeug an der Wallbox hängt. Die Wärme kostet dann keinen Kilometer Reichweite.</p>
+              </article>
+              <article class="tip">
+                <h3>120 statt 150 km/h</h3>
+                <p>Luftwiderstand wächst quadratisch. Ruhiges Mitschwimmen bringt oft 20 bis 25 % mehr Reichweite bei minimaler Fahrzeitdifferenz.</p>
+              </article>
+              <article class="tip">
+                <h3>Lieber kurz und früh laden</h3>
+                <p>Zwei kurze Stopps zwischen 10 und 75 % sind auf Langstrecken meist deutlich schneller als einmal bis 100 % vollzutanken.</p>
+              </article>
+              <article class="tip">
+                <h3>Rekuperation nutzen</h3>
+                <p>Vorausschauend ausrollen lassen statt spät zu bremsen speist Bremsenergie direkt zurück in den Akku.</p>
+              </article>
+              <article class="tip">
+                <h3>Sitzheizung vor Innenraum</h3>
+                <p>Sitz- und Lenkradheizung brauchen nur einen Bruchteil der Leistung einer voll aufgedrehten Kabinenheizung.</p>
+              </article>
+              <article class="tip">
+                <h3>Reifendruck im Blick</h3>
+                <p>Korrekter Luftdruck senkt den Rollwiderstand spürbar, besonders bei Temperaturstürzen im Herbst.</p>
+              </article>
+            </div>
+          </div>
+
+          <div>
+            <h2>Häufige Fragen</h2>
+            <div class="faq-list">
+              <details open>
+                <summary>Warum weicht die Reale Reichweite vom WLTP-Wert ab?</summary>
+                <p>WLTP ist ein genormter Labortest bei milden Temperaturen und moderatem Tempo. Hohes Autobahntempo, Kälte und Regen erhöhen den Verbrauch im Alltag. Genau das bilden die Wetterszenarien transparent ab.</p>
+              </details>
+              <details>
+                <summary>Warum zeigt die Karte Kreise mit Umwegfaktor 1,25?</summary>
+                <p>Straßen verlaufen nicht schnurgerade. Im Schnitt sind reale Strecken rund 25 % länger als die Luftlinie. Durch den Umwegfaktor reagieren die Ringe sofort beim Ziehen der Regler.</p>
+              </details>
+              <details>
+                <summary>Was passiert, wenn der Akku Richtung 0 % geht?</summary>
+                <p>Das Fahrzeug warnt lange vorher, schlägt Schnelllader vor und drosselt erst ganz am Ende die Leistung. Mit der standardmäßigen 10-%-Reserve landest du entspannt an der Säule.</p>
+              </details>
+              <details>
+                <summary>Woher stammen die Daten im Fahrzeugkatalog?</summary>
+                <p>Aus einer statischen Datenpipeline auf Basis von OpenEV Data (CDLA-Permissive-2.0) sowie kuratierten Hersteller-Einträgen für den deutschen Markt.</p>
+              </details>
+            </div>
+          </div>
+        </div>
+
+        <section class="methodology" aria-labelledby="methodology-heading">
+          <h2 id="methodology-heading">Methodik &amp; Datenquellen</h2>
+          <p class="methodology-lead">
+            Die <strong>Reale Reichweite</strong> berechnet sich aus dem nutzbaren Energieinhalt des Akkus (abzüglich Sicherheitsreserve) geteilt durch den korrigierten Realverbrauch aus WLTP-Basisverbrauch, <strong>Fahrprofil</strong> und <strong>Wetterszenario</strong>.
+          </p>
+          <div class="methodology-grid">
+            <article class="methodology-item">
+              <h3>Fahrprofil &amp; Wetterszenario</h3>
+              <p>Der WLTP-Verbrauch wird je nach <strong>Fahrprofil</strong> skaliert (Stadt 1,0×, Landstraße 1,1×, Autobahn 120 km/h 1,3×, Autobahn 150 km/h 1,6×). Temperaturen unter 20 °C erhöhen den Verbrauch um 1,2 % pro Grad, über 25 °C um 0,8 % pro Grad; Regen und Gegenwind schlagen mit +8 % zu Buche.</p>
+            </article>
+            <article class="methodology-item">
+              <h3>Umwegfaktor 1,25 &amp; Reserve</h3>
+              <p>Für die Kartenradien wird die <strong>Reale Reichweite</strong> durch den <strong>Umwegfaktor</strong> 1,25 geteilt, da reale Straßen im Schnitt rund 25 % länger sind als die Luftlinie. Standardmäßig bleiben zudem 10 % Sicherheitsreserve im Akku reserviert.</p>
+            </article>
+            <article class="methodology-item">
+              <h3>Quellen &amp; Datenstand</h3>
+              <p>Der <strong>Fahrzeugkatalog</strong> umfasst 347 Fahrzeugvarianten (Datenstand: 30.12.2025) auf Basis von OpenEV Data (CDLA-Permissive-2.0) und kuratierten Herstellerangaben. Live-Temperaturen am <strong>Startpunkt</strong> stammen von Open-Meteo, die Kartendarstellung von OpenStreetMap.</p>
+            </article>
+          </div>
+        </section>
+      </div>
     </section>
   </main>
 
