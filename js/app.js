@@ -4,8 +4,11 @@ import {
   WEATHER_SCENARIOS,
   PROFILE_FACTORS,
   getProfileLabel,
+  formatWeatherStatus,
+  formatHeaderConditions,
   parseVehicles,
   pickDefaultVehicle,
+  getQuickStartVehicles,
   createCustomVehicle,
   calculateMetrics,
   findNearestCity,
@@ -177,8 +180,7 @@ export function addToCompare(id, { replaceFirstIfFull = false, fitMap = true } =
   return res;
 }
 
-export function switchSidebarPanel(panel) {
-  if (panel !== "plan" && panel !== "insights") return;
+function setSidebarPanelState(panel) {
   state.sidebarPanel = panel;
   document.querySelectorAll("#sidebar-tabs [data-panel]").forEach((btn) => {
     const active = btn.dataset.panel === panel;
@@ -189,12 +191,26 @@ export function switchSidebarPanel(panel) {
   document.getElementById("panel-insights")?.classList.toggle("active", panel === "insights");
 }
 
+export function switchSidebarPanel(panel) {
+  if (panel !== "plan" && panel !== "insights") return;
+  setSidebarPanelState(panel);
+  if (panel === "plan" && state.view === "map" && state.selectedIds.length === 0) {
+    focusVehicleSearch({ openDropdown: false });
+  }
+}
+
 export function focusVehicleSearch({ openDropdown = false } = {}) {
-  if (state.view !== "map") switchView("map", false);
-  switchSidebarPanel("plan");
+  if (state.view !== "map") {
+    setSidebarPanelState("plan");
+    switchView("map", false, { autoFocus: false });
+  } else if (state.sidebarPanel !== "plan") {
+    setSidebarPanelState("plan");
+  }
   const qInput = document.getElementById("quick-search");
   if (!qInput) return;
-  if (!openDropdown) suppressSearchDropdownOnFocus = true;
+  if (!openDropdown && document.activeElement !== qInput) {
+    suppressSearchDropdownOnFocus = true;
+  }
   qInput.focus();
   qInput.scrollIntoView?.({ block: "nearest", behavior: "smooth" });
 }
@@ -252,7 +268,7 @@ export function applyWeatherScenario(scenarioKey) {
   renderAll(false);
 }
 
-export function switchView(view, fitMap = false) {
+export function switchView(view, fitMap = false, { autoFocus = true } = {}) {
   state.view = view;
   document.querySelectorAll(".nav-tab").forEach((tab) => {
     const active = tab.dataset.view === view;
@@ -285,6 +301,10 @@ export function switchView(view, fitMap = false) {
   for (const listener of viewChangeListeners) {
     listener(view, getAppContext());
   }
+
+  if (autoFocus && view === "map" && state.selectedIds.length === 0) {
+    focusVehicleSearch({ openDropdown: false });
+  }
 }
 
 async function fetchLiveWeather(lat, lng, place) {
@@ -316,15 +336,6 @@ async function fetchLiveWeather(lat, lng, place) {
   }
 }
 
-const WEATHER_LABELS = {
-  live: "Aktuell",
-  mild: "Mild",
-  summer: "Sommer",
-  winter: "Winter",
-  frost: "Frost",
-  custom: "Manuell",
-};
-
 function renderControlReadouts() {
   const socOut = document.getElementById("soc-out");
   const tempOut = document.getElementById("temp-out");
@@ -340,16 +351,14 @@ function renderControlReadouts() {
   if (tempOut) tempOut.textContent = `${state.temp} °C`;
   if (profileSummary) profileSummary.textContent = profileLabel;
   if (weatherStatus) {
-    const label = WEATHER_LABELS[state.weatherScenario] || "Manuell";
-    weatherStatus.textContent = `${label}, ${state.temp} °C`;
+    weatherStatus.textContent = formatWeatherStatus(state.weatherScenario, state.temp);
   }
   if (fineSummary) {
     fineSummary.textContent = `${state.soc} % Akku · ${state.reserve ? "10 % Reserve" : "ohne Reserve"}`;
   }
   const headerConditions = document.getElementById("header-conditions");
   if (headerConditions) {
-    const rainSuffix = state.rain ? " · Regen" : "";
-    headerConditions.textContent = `${profileLabel} · ${state.temp} °C${rainSuffix} · ${state.soc} %`;
+    headerConditions.textContent = formatHeaderConditions(state);
   }
   if (customBatOut) customBatOut.textContent = `${fmt1.format(customVehicle.batteryNetKwh)} kWh`;
   if (customConsOut) {
@@ -372,49 +381,13 @@ function renderControlReadouts() {
   });
 }
 
-function getQuickStartVehicles() {
-  const specs = [
-    {
-      tag: "Kompakt",
-      match: (v) => v.make === "Volkswagen" && /id\.3/i.test(v.model),
-    },
-    {
-      tag: "SUV",
-      match: (v) => v.make === "Tesla" && /model y/i.test(v.model),
-    },
-    {
-      tag: "Stadt",
-      match: (v) => v.make === "Fiat" && /500/i.test(v.model),
-    },
-  ];
-  const picked = [];
-  const seen = new Set();
-
-  for (const spec of specs) {
-    const found = vehicles.find((v) => !seen.has(v.id) && spec.match(v));
-    if (found) {
-      seen.add(found.id);
-      picked.push({ vehicle: found, tag: spec.tag });
-    }
-  }
-
-  for (const v of vehicles) {
-    if (picked.length >= 3) break;
-    if (seen.has(v.id)) continue;
-    seen.add(v.id);
-    picked.push({ vehicle: v, tag: v.bodyStyle || "Beispiel" });
-  }
-
-  return picked;
-}
-
 function renderActiveVehicles() {
   const wrap = document.getElementById("active-vehicles");
   if (!wrap) return;
   const active = getActiveEntries();
 
   if (active.length === 0) {
-    const starters = getQuickStartVehicles();
+    const starters = getQuickStartVehicles(vehicles);
     const rowsHtml =
       starters.length > 0
         ? starters

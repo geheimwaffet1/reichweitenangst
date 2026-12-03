@@ -1,4 +1,4 @@
-import { WEATHER_SCENARIOS, getProfileLabel } from "./domain.js";
+import { formatConditionsSummary } from "./domain.js";
 import { esc, fmt0, fmt1 } from "./format.js";
 import {
   CATALOG_SORT_OPTIONS,
@@ -10,22 +10,6 @@ import {
 } from "./catalog-domain.js";
 
 const PER_PAGE = 18;
-
-function formatConditionsSummary(state) {
-  const profLabel = getProfileLabel(state.profile);
-  let weatherLabel;
-  if (state.weatherScenario === "custom") {
-    weatherLabel = `${state.temp} °C`;
-  } else if (state.weatherScenario === "live") {
-    weatherLabel = `Aktuell ${state.temp} °C`;
-  } else {
-    weatherLabel = WEATHER_SCENARIOS[state.weatherScenario]?.label || `${state.temp} °C`;
-  }
-
-  const rainPart = state.rain ? ", Regen/Gegenwind" : "";
-  const reservePart = state.reserve ? " (inkl. 10 % Reserve)" : " (ohne Reserve)";
-  return `${profLabel}, ${weatherLabel}${rainPart}, ${state.soc} % Ladestand${reservePart}`;
-}
 
 function hasActiveFilters(filters) {
   return (
@@ -87,7 +71,7 @@ function buildShellMarkup() {
         <table class="catalog-table">
           <thead>
             <tr>
-              <th scope="col">Modell</th>
+              <th scope="col">Fahrzeugvariante</th>
               <th scope="col">Reale Reichweite</th>
               <th scope="col">Akku &amp; Verbrauch</th>
               <th scope="col">DC-Laden</th>

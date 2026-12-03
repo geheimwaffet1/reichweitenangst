@@ -214,10 +214,7 @@ export function initInsights({ onRender, getAppContext }) {
       if (reachable.highlighted.length === 0) {
         citiesEl.innerHTML = `<p class="section-note city-list-empty">Mit ${fmt0.format(metrics.range)} km Reichweite bist du im lokalen Umfeld unterwegs – ideal für Stadtfahrten oder den nächsten Schnelllader.</p>`;
       } else {
-        const sortedCities = [...reachable.highlighted].sort(
-          (a, b) => Number(b.returnOk) - Number(a.returnOk) || b.roadKm - a.roadKm
-        );
-        citiesEl.innerHTML = sortedCities
+        citiesEl.innerHTML = reachable.highlighted
           .map(
             (city) => `
             <button type="button" class="city-row" data-city-lat="${city.lat}" data-city-lng="${city.lng}" data-city-name="${esc(city.name)}" aria-label="${esc(city.name)}, ca. ${fmt0.format(city.roadKm)} km${city.returnOk ? ", hin und zurück erreichbar" : ""} – auf der Karte zentrieren">

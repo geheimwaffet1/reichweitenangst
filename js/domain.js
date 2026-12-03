@@ -3,11 +3,11 @@ export const DETOUR_FACTOR = 1.25;
 export const SLOT_COLORS = ["#059669", "#2563eb", "#d97706"];
 
 export const WEATHER_SCENARIOS = {
-  live: { id: "live", label: "Aktuell", temp: 14 },
-  mild: { id: "mild", label: "Mild 18 °C", temp: 18 },
-  summer: { id: "summer", label: "Sommer 32 °C", temp: 32 },
-  winter: { id: "winter", label: "Winter 0 °C", temp: 0 },
-  frost: { id: "frost", label: "Frost -10 °C", temp: -10 },
+  live: { id: "live", label: "Aktuell", shortLabel: "Aktuell", temp: 14 },
+  mild: { id: "mild", label: "Mild 18 °C", shortLabel: "Mild", temp: 18 },
+  summer: { id: "summer", label: "Sommer 32 °C", shortLabel: "Sommer", temp: 32 },
+  winter: { id: "winter", label: "Winter 0 °C", shortLabel: "Winter", temp: 0 },
+  frost: { id: "frost", label: "Frost -10 °C", shortLabel: "Frost", temp: -10 },
 };
 
 export const PROFILE_FACTORS = {
@@ -21,6 +21,35 @@ export function getProfileLabel(factor) {
   const num = Number(factor);
   const match = Object.values(PROFILE_FACTORS).find((p) => p.value === num);
   return match ? match.label : "Autobahn";
+}
+
+export function formatWeatherStatus(weatherScenario, temp) {
+  const scenario = WEATHER_SCENARIOS[weatherScenario];
+  const label = scenario ? scenario.shortLabel : "Manuell";
+  return `${label}, ${temp} °C`;
+}
+
+export function formatHeaderConditions(state) {
+  const profileLabel = getProfileLabel(state.profile);
+  const rainSuffix = state.rain ? " · Regen" : "";
+  return `${profileLabel} · ${state.temp} °C${rainSuffix} · ${state.soc} %`;
+}
+
+export function formatConditionsSummary(state) {
+  const profLabel = getProfileLabel(state.profile);
+  const scenario = WEATHER_SCENARIOS[state.weatherScenario];
+  let weatherLabel;
+  if (state.weatherScenario === "custom" || !scenario) {
+    weatherLabel = `${state.temp} °C`;
+  } else if (state.weatherScenario === "live") {
+    weatherLabel = `${scenario.label} ${state.temp} °C`;
+  } else {
+    weatherLabel = scenario.label;
+  }
+
+  const rainPart = state.rain ? ", Regen/Gegenwind" : "";
+  const reservePart = state.reserve ? " (inkl. 10 % Reserve)" : " (ohne Reserve)";
+  return `${profLabel}, ${weatherLabel}${rainPart}, ${state.soc} % Ladestand${reservePart}`;
 }
 
 export function estimateChargeMinutes(vehicle) {
@@ -148,6 +177,44 @@ export function pickDefaultVehicle(vehicles) {
     vehicles.find((v) => v.make === "Volkswagen") ||
     vehicles[0]
   );
+}
+
+const QUICK_START_SPECS = [
+  {
+    tag: "Kompakt",
+    match: (v) => v.make === "Volkswagen" && /id\.3/i.test(v.model),
+  },
+  {
+    tag: "SUV",
+    match: (v) => v.make === "Tesla" && /model y/i.test(v.model),
+  },
+  {
+    tag: "Stadt",
+    match: (v) => v.make === "Fiat" && /500/i.test(v.model),
+  },
+];
+
+export function getQuickStartVehicles(vehicles = []) {
+  if (!Array.isArray(vehicles) || vehicles.length === 0) return [];
+  const picked = [];
+  const seen = new Set();
+
+  for (const spec of QUICK_START_SPECS) {
+    const found = vehicles.find((v) => !seen.has(v.id) && spec.match(v));
+    if (found) {
+      seen.add(found.id);
+      picked.push({ vehicle: found, tag: spec.tag });
+    }
+  }
+
+  for (const v of vehicles) {
+    if (picked.length >= 3) break;
+    if (seen.has(v.id)) continue;
+    seen.add(v.id);
+    picked.push({ vehicle: v, tag: v.bodyStyle || "Beispiel" });
+  }
+
+  return picked;
 }
 
 export function createCustomVehicle({
