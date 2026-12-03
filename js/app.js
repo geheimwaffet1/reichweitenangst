@@ -424,7 +424,8 @@ function renderActiveVehicles() {
         <div class="vehicle-item${isFocused ? " focused" : ""}" data-focus-id="${esc(v.id)}">
           <span class="vehicle-dot" style="background:${color}" aria-hidden="true"></span>
           <button type="button" class="vehicle-info" data-focus-id="${esc(v.id)}" aria-pressed="${isFocused}">
-            <span class="vehicle-name">${esc(v.make)} ${esc(v.model)}</span>
+            <span class="vehicle-make">${esc(v.make)}</span>
+            <span class="vehicle-name">${esc(v.model)}</span>
             <span class="vehicle-sub tabular">${fmt1.format(metrics.realConsumption)} kWh/100 km · ${esc(dcText)}</span>
           </button>
           <div class="vehicle-range tabular">
@@ -684,10 +685,34 @@ function wireEvents() {
     cInput?.focus();
   });
 
-  // Dismiss dropdowns on outside click
+  // Umwegfaktor popover
+  const detourBtn = document.getElementById("detour-btn");
+  const detourPopover = document.getElementById("detour-popover");
+  function setDetourPopoverOpen(open) {
+    if (!detourBtn || !detourPopover) return;
+    detourPopover.hidden = !open;
+    detourBtn.setAttribute("aria-expanded", String(open));
+  }
+  detourBtn?.addEventListener("click", (e) => {
+    e.stopPropagation();
+    setDetourPopoverOpen(Boolean(detourPopover?.hidden));
+  });
+  document.getElementById("detour-to-faq")?.addEventListener("click", () => {
+    setDetourPopoverOpen(false);
+    switchView("wissen", false);
+  });
+
+  // Dismiss dropdowns and popovers on outside click / Escape
   document.addEventListener("click", (e) => {
     if (!e.target.closest(".search-wrap")) setDropdownOpen(qInput, qList, false);
     if (!e.target.closest(".start-bar")) setDropdownOpen(cInput, cList, false);
+    if (!e.target.closest(".detour-wrap")) setDetourPopoverOpen(false);
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && detourPopover && !detourPopover.hidden) {
+      setDetourPopoverOpen(false);
+      detourBtn?.focus();
+    }
   });
 
   // GPS geolocation button
